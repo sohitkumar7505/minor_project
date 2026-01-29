@@ -9,6 +9,9 @@ const CandidateSchema = new Schema(
       phone: String,
       location: String
     },
+    password:{ type: String},
+
+    profileCompleted: { type: Boolean, default: false },
 
     education: [
       {
@@ -49,7 +52,8 @@ const CandidateSchema = new Schema(
     aiProfile: {
       skillVector: [Number], // optional – embeddings
       profileScore: Number
-    }
+    },
+    
   },
   { timestamps: { createdAt: 'createdAt', updatedAt: 'updatedAt' } }
 );

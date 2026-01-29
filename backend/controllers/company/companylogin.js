@@ -1,0 +1,51 @@
+import jwt from "jsonwebtoken";
+import Company from "../../database/models/company.js";
+import bcrypt from "bcryptjs";
+
+export const Companylogin = async (req, res) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return res.status(400).json({ message: "Email and password are required" });
+  }
+
+  try {
+    // 1. Find company by email
+    const company = await Company.findOne({ email });
+    if (!company) {
+      return res.status(404).json({ message: "Company not found" });
+    }
+
+    // 2. Check password (compare plain text password with stored hash)
+    const isMatch = await bcrypt.compare(password, company.password);
+    if (!isMatch) {
+      return res.status(401).json({ message: "Invalid credentials" });
+    }
+
+    // 3. Generate JWT
+    const token = jwt.sign(
+      { id: company._id, email: company.email, role: "company" },
+      process.env.JWT_SECRET || "dev_jwt_secret",
+      { expiresIn: "1h" }
+    );
+
+    res.cookie("token", token, {
+      httpOnly: true, // JS cannot access
+      secure: process.env.NODE_ENV === "production", // HTTPS only in prod
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      maxAge: 60 * 60 * 1000, // 1 hour
+    });
+
+    return res.status(200).json({
+      message: "Login successful",
+      token,
+      companyId: company._id,
+    });
+  } catch (error) {
+    console.error("Company login error:", error);
+    return res.status(500).json({
+      message: "Server error during company login",
+      error: error.message,
+    });
+  }
+};

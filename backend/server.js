@@ -3,7 +3,10 @@ import cors from 'cors';
 import bodyParser from 'body-parser';
 import dotenv from 'dotenv';
 import connectDB from './database/connction.js';   
-import candidateRoutes from './routes/candidatesroutes.js';
+import candidateRoutes from './routes/candidate.route.js';
+import companyRoutes from './routes/company.route.js';
+
+import cookieParser from "cookie-parser";
 
 dotenv.config();    
 connectDB();
@@ -11,9 +14,13 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Middleware
-app.use(cors());
-app.use(bodyParser.json());
+app.use(cors({
+  origin: "http://localhost:5173", // frontend URL
+  credentials: true
+}));
 
+app.use(bodyParser.json());
+app.use(cookieParser());
 
 
 
@@ -21,7 +28,9 @@ app.use(bodyParser.json());
 app.get('/', (req, res) => {
   res.send('Welcome to the backend server!');
 });
-app.use('/api', candidateRoutes);
+app.use('/api/candidate', candidateRoutes);
+app.use("/api/company", companyRoutes);
+
 
 // Start server
 app.listen(PORT, () => {

@@ -1,0 +1,14 @@
+import express from 'express';
+import { Companylogin } from '../controllers/company/companylogin.js';
+import { getCompanyProfile } from '../controllers/company/companyprofile.js';
+import { protect } from '../middleware/auth.middleware.js';
+import { Registeration } from '../controllers/company/registeration.js';
+import { getjobsbycompany } from '../controllers/company/jobsbycompany.js';
+import { jobcreatedbycompany } from '../controllers/company/jobcreatedbycompany.js';
+const router = express.Router();
+router.post("/login", Companylogin);
+router.post("/register", Registeration);
+router.get("/profile", protect, getCompanyProfile);
+router.get("/jobs", protect, getjobsbycompany);
+router.post("/jobs/create",protect,jobcreatedbycompany);
+export default router;

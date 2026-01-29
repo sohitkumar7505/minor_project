@@ -1,0 +1,15 @@
+import express from 'express';
+import { loginCandidate } from '../controllers/candidate/logincandidate.js';
+import { Registeration } from '../controllers/candidate/registeration.js';
+import { getCandidateProfile } from '../controllers/candidate/candidateprofile.js';
+import { protect } from '../middleware/auth.middleware.js';
+import { uploadResumeController } from '../controllers/candidate/resumeupload.js';
+import { uploadResume } from '../middleware/upload.middleware.js';
+import { createEmptyCandidate } from '../controllers/candidate/createemptycandidate.js';
+const router = express.Router();
+router.post("/login",loginCandidate);
+router.post("/register",Registeration);
+router.get("/profile",protect, getCandidateProfile);
+router.post("/resume/upload", uploadResume,uploadResumeController);
+router.post("/create-empty", createEmptyCandidate);
+export default router;

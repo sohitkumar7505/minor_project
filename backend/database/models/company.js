@@ -8,7 +8,7 @@ const CompanySchema = new Schema(
     website: String,
     location: String,
     industry: String,
-
+    password: String,
     description: String,
 
     verified: { type: Boolean, default: false },

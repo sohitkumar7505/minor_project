@@ -22,6 +22,20 @@ export default function InterviewPage() {
     if (window.speechSynthesis) {
       window.speechSynthesis.getVoices();
     }
+
+    // Check for quick practice data
+    const quickPracticeData = localStorage.getItem('quickPractice');
+    if (quickPracticeData) {
+      try {
+        const { type, role } = JSON.parse(quickPracticeData);
+        setType(type);
+        setRole(role);
+        // Clear the data after using it
+        localStorage.removeItem('quickPractice');
+      } catch (error) {
+        console.error('Error parsing quick practice data:', error);
+      }
+    }
   }, []);
 
   // 🎤 Enhanced Speech to Text
@@ -141,15 +155,13 @@ export default function InterviewPage() {
   };
 
   const startInterview = async () => {
-    if (!introduction.trim()) {
-      alert("Please introduce yourself before starting the interview.");
-      return;
-    }
+    // Provide default introduction if none given
+    const introText = introduction.trim() || `Hi, I'm a ${role} candidate practicing for ${type} interviews. I'm excited to demonstrate my skills and experience.`;
 
     setIsLoading(true);
     try {
       const res = await axios.post(`${BACKEND_URL}/start`, {
-        introduction,
+        introduction: introText,
         type,
         role,
       });
@@ -236,7 +248,7 @@ export default function InterviewPage() {
                 Welcome! Tell us about yourself
               </h2>
               <p className="text-sm text-gray-500 mb-4">
-                Share your background, experience, and what makes you a great fit for this role.
+                Share your background, experience, and what makes you a great fit for this role. (Optional - we'll provide a default introduction)
               </p>
 
               <textarea
@@ -246,6 +258,9 @@ export default function InterviewPage() {
                 value={introduction}
                 onChange={(e) => setIntroduction(e.target.value)}
               />
+              <p className="text-xs text-gray-400">
+                Leave blank for auto-generated introduction based on your selected role and type.
+              </p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">

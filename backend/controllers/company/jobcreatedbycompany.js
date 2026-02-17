@@ -15,11 +15,12 @@ export const jobcreatedbycompany = async (req, res) => {
     }
 
     const newInternship = await internships.create({
-      company: companyId,
+      companyId: companyId,
       title,
       location,
       stipend,
-      category,
+      internshipType: category,
+      deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // Set deadline to 30 days from now
     });
 
     company.postedInternships.push(newInternship._id);

@@ -1,5 +1,8 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "./pages/login_signup";
+
+//interview
+import InterviewPage from "./pages/interviewpage";
 // candidate
 import ResumeUpload from "./pages/candidate/resumeupload";
 import CandidateRegister from "./pages/candidate/candidateregister";
@@ -15,11 +18,13 @@ import DashboardCompany from "./pages/company/companydashboard";
 
 
 
+
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Login />} />
+        <Route path="/interview" element={<InterviewPage />} />
 {/* candidate */}
 
 <Route path="/candidate/resume-upload" element={<ResumeUpload />} />

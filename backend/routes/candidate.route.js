@@ -12,4 +12,6 @@ router.post("/register",Registeration);
 router.get("/profile",protect, getCandidateProfile);
 router.post("/resume/upload", uploadResume,uploadResumeController);
 router.post("/create-empty", createEmptyCandidate);
+router.get("/jobs-matched",protect,AlljobsMatched);
+router.get("/jobs-applied",protect,AlljobsApplied);
 export default router;

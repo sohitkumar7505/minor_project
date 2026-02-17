@@ -5,7 +5,7 @@ import dotenv from 'dotenv';
 import connectDB from './database/connction.js';   
 import candidateRoutes from './routes/candidate.route.js';
 import companyRoutes from './routes/company.route.js';
-
+import interviewRoutes from './routes/interview.route.js';
 import cookieParser from "cookie-parser";
 
 dotenv.config();    
@@ -30,7 +30,7 @@ app.get('/', (req, res) => {
 });
 app.use('/api/candidate', candidateRoutes);
 app.use("/api/company", companyRoutes);
-
+app.use("/api/interview", interviewRoutes);
 
 // Start server
 app.listen(PORT, () => {

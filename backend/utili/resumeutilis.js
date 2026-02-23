@@ -1,21 +1,90 @@
 import fs from "fs";
 import axios from "axios";
-import { extractRawText, parseResumeText } from "./aiprocessor.js";
+import { extractRawText } from "./aiprocessor.js";
 
 export const processResume = async (filePath, mimeType) => {
-  const buffer = fs.readFileSync(filePath);
+  try {
+    const buffer = fs.readFileSync(filePath);
 
-  const rawText = await extractRawText(buffer, mimeType);
-  if (!rawText) throw new Error("Text extraction failed");
+    // 1️⃣ Extract text from resume
+    const rawText = await extractRawText(buffer, mimeType);
 
-  const parsedData = parseResumeText(rawText);
+    if (!rawText || rawText.trim().length === 0) {
+      throw new Error("Failed to extract text from resume");
+    }
 
-  const pythonServerUrl = "http://127.0.0.1:8000/embed";
-  const response = await axios.post(pythonServerUrl, { text: rawText });
+    // 🔥 IMPORTANT: baseUrl should NOT include /run
+    const baseUrl = "http://localhost:8000";
+    const appName = "resume_parser_agent";
+    const userId = "u_1"; // You can replace with real user ID
+    const sessionId = "s_" + Date.now(); // unique session
 
-  return {
-    rawText,
-    parsedData,
-    aiData: response.data
-  };
+    // 2️⃣ Create session automatically
+    await axios.post(
+      `${baseUrl}/apps/${appName}/users/${userId}/sessions/${sessionId}`
+    );
+
+    // 3️⃣ Send resume text to agent
+    const response = await axios.post(`${baseUrl}/run`, {
+      appName,
+      userId,
+      sessionId,
+      newMessage: {
+        role: "user",
+        parts: [
+          {
+            text: `
+You are a professional resume parser.
+
+Extract:
+- Name
+- Email
+- Phone
+- Skills
+- Education
+- Experience
+- Projects
+
+Return strictly valid JSON.
+
+Resume:
+${rawText}
+`
+          }
+        ]
+      }
+    });
+
+    // 4️⃣ ADK returns array of events
+    const events = response.data;
+
+    const finalEvent = events[events.length - 1];
+    const finalText =
+      finalEvent?.content?.parts?.[0]?.text || "";
+
+    let parsedData;
+
+    // 5️⃣ Try parsing JSON safely
+    try {
+      parsedData = JSON.parse(finalText);
+    } catch {
+      parsedData = { rawOutput: finalText };
+    }
+
+    return {
+      rawText,
+      parsedData,
+      aiData: {
+        embedding: [],
+        profileScore: 0
+      }
+    };
+
+  } catch (error) {
+    console.error(
+      "Resume processing error:",
+      error.response?.data || error.message
+    );
+    throw new Error("Resume parsing failed");
+  }
 };

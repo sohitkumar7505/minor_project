@@ -21,7 +21,11 @@ const ResumeUpload = () => {
       );
 
       navigate("/candidate/register", {
-        state: { candidateId: res.data.candidateId },
+        
+        state: { 
+          // candidateId: res.data.candidateId 
+          response: res.data
+        },
       });
     } catch (err) {
       alert(err.response?.data?.message || "Upload failed");
@@ -44,7 +48,7 @@ const ResumeUpload = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
       <div className="bg-white p-8 rounded-xl shadow w-full max-w-md text-center">
-        <h2 className="text-2xl font-bold mb-6">Upload Your Resume</h2>
+        <h2 className="text-2xl font-bold mb-6 ">Upload Your Resume</h2>
 
         <input
           type="file"

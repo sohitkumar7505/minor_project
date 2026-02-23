@@ -1,57 +1,133 @@
-import os
-import numpy as np
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-from google import genai
+# import os
+# import json
+# from fastapi import FastAPI, HTTPException
+# from pydantic import BaseModel, Field
+# from google import genai
+# from dotenv import load_dotenv
+# from typing import List
 
-from dotenv import load_dotenv
+# # -----------------------------
+# # Load Environment
+# # -----------------------------
+# load_dotenv()
 
-load_dotenv()
+# API_KEY = os.getenv("GENAI_API_KEY")
+# if not API_KEY:
+#     raise RuntimeError("GENAI_API_KEY not set in .env file")
 
-# -------------------------------------------------
-# Load API key
-# -------------------------------------------------
-API_KEY = os.getenv("GENAI_API_KEY")
-if not API_KEY:
-    raise RuntimeError("GENAI_API_KEY not set")
+# # -----------------------------
+# # Initialize Gemini Client
+# # -----------------------------
+# client = genai.Client(api_key=API_KEY)
 
-client = genai.Client(api_key=API_KEY)
+# app = FastAPI(title="Resume Parser API")
 
-# -------------------------------------------------
-# FastAPI app
-# -------------------------------------------------
-app = FastAPI(title="Text Embedding API")
 
-# -------------------------------------------------
-# Request schema
-# -------------------------------------------------
-class TextRequest(BaseModel):
-    text: str
+# # -----------------------------
+# # Response Schema (Strong Validation)
+# # -----------------------------
+# class PersonalInfo(BaseModel):
+#     name: str = ""
+#     email: str = ""
+#     phone: str = ""
+#     location: str = ""
 
-# -------------------------------------------------
-# Embedding function
-# -------------------------------------------------
-def embed_text(text: str) -> np.ndarray:
-    response = client.models.embed_content(
-        model="models/text-embedding-004",
-        contents=text   # ✅ correct format
-    )
-    return np.array(response.embeddings[0].values)
 
-# -------------------------------------------------
-# API endpoint
-# -------------------------------------------------
-@app.post("/embed")
-def generate_embedding(req: TextRequest):
-    if not req.text.strip():
-        raise HTTPException(status_code=400, detail="Text cannot be empty")
+# class Skills(BaseModel):
+#     technical: List[str] = []
+#     soft: List[str] = []
 
-    embedding = embed_text(req.text)
 
-    return {
-        "dimension": len(embedding),
-        "embedding": embedding.tolist()  # JSON serializable
-    }
-@app.get("/")
-def home():
-    return {"status": "running"}
+# class Professional(BaseModel):
+#     experienceLevel: str = Field(
+#         default="Fresher",
+#         pattern="^(Fresher|Intermediate|Advanced)$"
+#     )
+
+
+# class ResumeResponse(BaseModel):
+#     personalInfo: PersonalInfo
+#     skills: Skills
+#     professional: Professional
+
+
+# # -----------------------------
+# # Request Model
+# # -----------------------------
+# class ResumeRequest(BaseModel):
+#     text: str
+
+
+# # -----------------------------
+# # Resume Parsing Endpoint
+# # -----------------------------
+# @app.post("/parse-resume", response_model=ResumeResponse)
+# async def parse_resume(req: ResumeRequest):
+
+#     if not req.text or not req.text.strip():
+#         raise HTTPException(status_code=400, detail="Text cannot be empty")
+
+#     prompt = f"""
+# You are a resume parsing AI.
+
+# Extract structured information from the resume.
+
+# Return STRICT JSON only.
+
+# Schema:
+# {{
+#   "personalInfo": {{
+#     "name": "",
+#     "email": "",
+#     "phone": "",
+#     "location": ""
+#   }},
+#   "skills": {{
+#     "technical": [],
+#     "soft": []
+#   }},
+#   "professional": {{
+#     "experienceLevel": "Fresher | Intermediate | Advanced"
+#   }}
+# }}
+
+# Resume:
+# {req.text[:10000]}
+# """
+
+#     try:
+#         response = client.models.generate_content(
+#             model="gemini-1.5-flash",
+#             contents=prompt,
+#             config={
+#                 "response_mime_type": "application/json"
+#             }
+#         )
+
+#         # Safer way to get text
+#         if not response.text:
+#             raise HTTPException(status_code=500, detail="Empty response from model")
+
+#         structured_data = json.loads(response.text)
+
+#         return structured_data
+
+#     except json.JSONDecodeError:
+#         raise HTTPException(
+#             status_code=500,
+#             detail="Model did not return valid JSON"
+#         )
+
+#     except Exception as e:
+#         raise HTTPException(
+#             status_code=500,
+#             detail=f"Gemini API Error: {str(e)}"
+#         )
+
+
+# # -----------------------------
+# # Health Check
+# # -----------------------------
+# @app.get("/")
+# def home():
+#     return {"status": "running"}

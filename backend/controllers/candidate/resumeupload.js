@@ -23,19 +23,32 @@ export const uploadResumeController = async (req, res) => {
       },
       aiProfile: {
         skillVector: aiData.embedding || [],
-        profileScore: aiData.profileScore || 0
+        profileScore: 0
       }
     });
 
     await candidate.save();
 
+    // Return parsed data for frontend to auto-fill form
     res.status(201).json({
       message: "Resume uploaded successfully",
-      candidateId: candidate._id
+      candidateId: candidate._id,
+      parsedData: {
+        personalInfo: parsedData.personalInfo,
+        skills: parsedData.skills,
+        experienceLevel: parsedData.professional.experienceLevel
+      }
     });
 
   } catch (error) {
-    if (req.file) fs.unlinkSync(req.file.path);
-    res.status(500).json({ message: error.message });
+    console.error("Resume upload error:", error);
+    if (req.file) {
+      try {
+        fs.unlinkSync(req.file.path);
+      } catch (e) {
+        console.error("Error deleting file:", e);
+      }
+    }
+    res.status(500).json({ message: error.message || "Resume upload failed" });
   }
 };

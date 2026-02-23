@@ -17,8 +17,13 @@ export const Registeration = async (req, res) => {
       password
     } = req.body;
 
+      
     if (!candidateId) {
       return res.status(400).json({ message: 'Candidate ID is required' });
+    }
+
+    if (!password || password.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters' });
     }
 
     const candidate = await Candidate.findById(candidateId);
@@ -37,19 +42,18 @@ export const Registeration = async (req, res) => {
     candidate.experienceLevel = experienceLevel || candidate.experienceLevel;
     candidate.preferences.domains = domains || candidate.preferences.domains || [];
     candidate.preferences.internshipType = internshipType || candidate.preferences.internshipType || [];
-    if (password) {
-      const salt = await bcrypt.genSalt(10);
-      candidate.password = await bcrypt.hash(password, salt);
-    }
+    
+    // Hash and set password
+    const salt = await bcrypt.genSalt(10);
+    candidate.password = await bcrypt.hash(password, salt);
 
     candidate.profileCompleted = true;
 
     await candidate.save();
-
+    console.log('Candidate registered successfully:', candidate._id);
     res.status(200).json({
       message: 'Candidate registered successfully',
       candidateId: candidate._id,
-      candidate
     });
 
   } catch (error) {

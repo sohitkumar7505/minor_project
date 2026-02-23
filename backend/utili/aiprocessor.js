@@ -6,7 +6,7 @@ export async function extractRawText(buffer, mimeType) {
   if (mimeType === "application/pdf") {
     const parser = new PDFParse({ data: buffer });
     const result = await parser.getText();
-    await parser.destroy();
+    await parser.destroy(); // IMPORTANT: free memory
     return result.text;
   }
 
@@ -22,30 +22,3 @@ export async function extractRawText(buffer, mimeType) {
 
   throw new Error("Unsupported file type");
 }
-export function parseResumeText(rawText) {
-  const lines = rawText.split("\n").map((line) => line.trim());
-  const personalInfo = {};
-  const skills = [];
-  const professional = { experienceLevel: "Beginner" };
-
-  lines.forEach((line) => {
-    if (line.toLowerCase().includes("email:")) {
-      personalInfo.email = line.split("Email:")[1].trim();
-    } else if (line.toLowerCase().includes("phone:")) {
-      personalInfo.phone = line.split("Phone:")[1].trim();
-    } else if (line.toLowerCase().includes("skills:")) {
-      const skillsLine = line.split("Skills:")[1];
-      skills.push(...skillsLine.split(",").map((skill) => skill.trim()));
-    } else if (line.toLowerCase().includes("experience level:")) {
-      professional.experienceLevel = line
-        .split("Experience Level:")[1]
-        .trim();
-    }
-  });
-
-  return {
-    personalInfo,
-    skills,
-    professional
-  };
-}   

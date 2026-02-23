@@ -168,7 +168,7 @@ const DashboardCandidate = () => {
         </div>
 
         {/* INTERVIEW PRACTICE SECTION */}
-        <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-xl shadow p-6 mb-6 border border-green-200">
+        <div className="bg-linear-to-r from-green-50 to-blue-50 rounded-xl shadow p-6 mb-6 border border-green-200">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-lg font-semibold text-gray-800 mb-2">

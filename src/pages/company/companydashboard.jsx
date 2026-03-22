@@ -18,7 +18,7 @@ const DashboardCompany = () => {
 
         // Fetch company profile
         const profileRes = await axios.get(
-          "http://localhost:3000/api/company/profile",
+          "/api/company/profile",
           { withCredentials: true }
         );
 
@@ -26,7 +26,7 @@ const DashboardCompany = () => {
 
         // Fetch jobs
         const jobsRes = await axios.get(
-          "http://localhost:3000/api/company/jobs",
+          "/api/company/jobs",
           { withCredentials: true }
         );
 

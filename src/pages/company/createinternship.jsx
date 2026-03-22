@@ -17,7 +17,7 @@ const CreateInternship = () => {
     e.preventDefault();
 
     await axios.post(
-      "http://localhost:3000/api/company/jobs/create",
+      "/api/company/jobs/create",
       form,
       { withCredentials: true }
     );

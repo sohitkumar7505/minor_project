@@ -46,7 +46,7 @@ const CandidateRegister = () => {
     const finalCandidateId = candidateId || state?.response?.candidateId;
 
     try {
-      await axios.post("http://localhost:3000/api/candidate/register", {
+      await axios.post("/api/candidate/register", {
         candidateId: finalCandidateId,
         name: form.name,
         email: form.email,

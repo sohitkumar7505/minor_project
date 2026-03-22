@@ -16,7 +16,7 @@ const ResumeUpload = () => {
 
     try {
       const res = await axios.post(
-        "http://localhost:3000/api/candidate/resume/upload",
+        "/api/candidate/resume/upload",
         formData
       );
 
@@ -36,9 +36,7 @@ const ResumeUpload = () => {
 
   const skipResume = async () => {
     // OPTIONAL but REQUIRED by your backend
-    const res = await axios.post(
-      "http://localhost:3000/api/candidate/create-empty"
-    );
+    const res = await axios.post("/api/candidate/create-empty");
 
     navigate("/candidate/register", {
       state: { candidateId: res.data.candidateId },

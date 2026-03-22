@@ -15,8 +15,6 @@ export default function InterviewPage() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const BACKEND_URL = "http://localhost:3000/api/interview";
-
   // Load voices when component mounts
   useEffect(() => {
     if (window.speechSynthesis) {
@@ -160,7 +158,7 @@ export default function InterviewPage() {
 
     setIsLoading(true);
     try {
-      const res = await axios.post(`${BACKEND_URL}/start`, {
+      const res = await axios.post("/api/interview/start", {
         introduction: introText,
         type,
         role,
@@ -193,7 +191,7 @@ export default function InterviewPage() {
     stopSpeaking();
 
     try {
-      const res = await axios.post(`${BACKEND_URL}/answer`, {
+      const res = await axios.post("/api/interview/answer", {
         sessionId,
         answer,
       });

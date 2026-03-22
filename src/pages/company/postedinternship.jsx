@@ -9,7 +9,7 @@ const PostedInternships = () => {
     const fetchJobs = async () => {
       try {
         const res = await axios.get(
-          "http://localhost:3000/api/company/jobs",
+          "/api/company/jobs",
           { withCredentials: true }
         );
 

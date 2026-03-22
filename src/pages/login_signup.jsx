@@ -19,8 +19,8 @@ const Login = () => {
     try {
       const url =
         role === "candidate"
-          ? "http://localhost:3000/api/candidate/login"
-          : "http://localhost:3000/api/company/login";
+          ? "/api/candidate/login"
+          : "/api/company/login";
 
       await axios.post(
         url,

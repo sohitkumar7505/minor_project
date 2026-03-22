@@ -33,10 +33,7 @@ const CompanyRegister = () => {
     setLoading(true);
 
     try {
-      await axios.post(
-        "http://localhost:3000/api/company/register",
-        formData
-      );
+      await axios.post("/api/company/register", formData);
 
       setSuccess("Company registered successfully 🎉");
       setTimeout(() => navigate("/login"), 1500);

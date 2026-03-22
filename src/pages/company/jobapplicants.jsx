@@ -20,7 +20,7 @@ const JobApplicants = () => {
     try {
       setLoading(true);
       const res = await axios.get(
-        `http://localhost:3000/api/company/jobs/${jobId}/applicants`,
+        `/api/company/jobs/${jobId}/applicants`,
         { withCredentials: true }
       );
 
@@ -42,7 +42,7 @@ const JobApplicants = () => {
 
     try {
       const res = await axios.put(
-        `http://localhost:3000/api/company/jobs/${jobId}/applicants/${applicationId}/status`,
+        `/api/company/jobs/${jobId}/applicants/${applicationId}/status`,
         { status: newStatus },
         { withCredentials: true }
       );

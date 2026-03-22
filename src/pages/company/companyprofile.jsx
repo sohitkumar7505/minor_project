@@ -6,7 +6,7 @@ const CompanyProfile = () => {
 
   useEffect(() => {
     axios
-      .get("http://localhost:3000/api/company/profile", {
+      .get("/api/company/profile", {
         withCredentials: true,
       })
       .then((res) => setCompany(res.data))

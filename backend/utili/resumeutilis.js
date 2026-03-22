@@ -2,6 +2,10 @@ import fs from "fs";
 import axios from "axios";
 import { extractRawText } from "./aiprocessor.js";
 
+const RESUME_PARSER_APP_NAME =
+  process.env.RESUME_PARSER_APP_NAME || "resume_parser_agent";
+const RESUME_PARSER_USER_ID = process.env.RESUME_PARSER_USER_ID || "u_1";
+
 export const processResume = async (filePath, mimeType) => {
   try {
     const buffer = fs.readFileSync(filePath);
@@ -14,9 +18,13 @@ export const processResume = async (filePath, mimeType) => {
     }
 
     // 🔥 IMPORTANT: baseUrl should NOT include /run
-    const baseUrl = "http://localhost:8000";
-    const appName = "resume_parser_agent";
-    const userId = "u_1"; // You can replace with real user ID
+    const baseUrl =
+      (process.env.RESUME_PARSER_BASE_URL || "http://localhost:8000").replace(
+        /\/$/,
+        ""
+      );
+    const appName = RESUME_PARSER_APP_NAME;
+    const userId = RESUME_PARSER_USER_ID; // You can replace with real user ID
     const sessionId = "s_" + Date.now(); // unique session
 
     // 2️⃣ Create session automatically

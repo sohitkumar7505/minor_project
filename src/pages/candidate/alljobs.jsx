@@ -24,7 +24,7 @@ const AllJobs = () => {
   const fetchJobs = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:3000/api/candidate/all-jobs",
+        "/api/candidate/all-jobs",
         { withCredentials: true }
       );
 
@@ -40,7 +40,7 @@ const AllJobs = () => {
   const fetchAppliedJobs = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:3000/api/candidate/jobs-applied",
+        "/api/candidate/jobs-applied",
         { withCredentials: true }
       );
 
@@ -83,7 +83,7 @@ const AllJobs = () => {
 
     try {
       const res = await axios.post(
-        "http://localhost:3000/api/candidate/apply",
+        "/api/candidate/apply",
         { internshipId: jobId },
         { withCredentials: true }
       );

@@ -21,9 +21,9 @@ const DashboardCandidate = () => {
 
         // Fetch all data in parallel for better performance
         const [profileRes, matchedRes, appliedRes] = await Promise.allSettled([
-          axios.get("http://localhost:3000/api/candidate/profile", { withCredentials: true }),
-          axios.get("http://localhost:3000/api/candidate/jobs-matched", { withCredentials: true }),
-          axios.get("http://localhost:3000/api/candidate/jobs-applied", { withCredentials: true })
+          axios.get("/api/candidate/profile", { withCredentials: true }),
+          axios.get("/api/candidate/jobs-matched", { withCredentials: true }),
+          axios.get("/api/candidate/jobs-applied", { withCredentials: true })
         ]);
 
         // Handle profile

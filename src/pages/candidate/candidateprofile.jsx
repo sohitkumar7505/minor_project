@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import CandidateNavbar from "../../components/candidate/navbar";
+import { API_BASE_URL } from "../../constants/api";
 
 const Profile = () => {
   const [candidate, setCandidate] = useState(null);
 
   useEffect(() => {
     axios
-      .get("http://localhost:3000/api/candidate/profile", {
+      .get("/api/candidate/profile", {
         withCredentials: true,
       })
       .then((res) => setCandidate(res.data))
@@ -60,7 +61,7 @@ const Profile = () => {
             <h3 className="font-semibold mb-2">Resume</h3>
             {candidate.resume?.resumeUrl ? (
               <a
-                href={`http://localhost:3000/${candidate.resume.resumeUrl}`}
+                href={`${API_BASE_URL}/${candidate.resume.resumeUrl}`}
                 className="text-black underline"
                 target="_blank"
                 rel="noreferrer"

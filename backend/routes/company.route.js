@@ -5,13 +5,19 @@ import { protect } from '../middleware/auth.middleware.js';
 import { Registeration } from '../controllers/company/registeration.js';
 import { getjobsbycompany } from '../controllers/company/jobsbycompany.js';
 import { jobcreatedbycompany } from '../controllers/company/jobcreatedbycompany.js';
-import { getApplicantsForJob, updateApplicationStatus } from '../controllers/company/applicantsforjob.js';
+import {
+  getApplicantsForJob,
+  updateApplicationStatus,
+  rescoreApplication,
+} from '../controllers/company/applicantsforjob.js';
+
 const router = express.Router();
 router.post("/login", Companylogin);
 router.post("/register", Registeration);
 router.get("/profile", protect, getCompanyProfile);
 router.get("/jobs", protect, getjobsbycompany);
-router.post("/jobs/create",protect,jobcreatedbycompany);
+router.post("/jobs/create", protect, jobcreatedbycompany);
 router.get("/jobs/:jobId/applicants", protect, getApplicantsForJob);
 router.put("/jobs/:jobId/applicants/:applicationId/status", protect, updateApplicationStatus);
+router.post("/jobs/:jobId/applicants/:applicationId/rescore", protect, rescoreApplication);
 export default router;

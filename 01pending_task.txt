@@ -1,5 +1,0 @@
-create the jobs apply by the candidate
-job routes 
-     to get the all the jobs and and jobs according to the comapanay 
-     
-ai internview platform 

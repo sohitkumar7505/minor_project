@@ -48,13 +48,28 @@ const QuickInterviewPractice = () => {
         ))}
       </div>
 
+      <div className="mt-5 flex flex-wrap gap-3">
+        <button
+          onClick={() => navigate('/interview/meeting')}
+          className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition"
+        >
+          Join Interview Meet
+        </button>
+        <button
+          onClick={() => navigate('/interview')}
+          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+        >
+          Start Practice
+        </button>
+      </div>
+
       {!isExpanded && (
         <div className="mt-4 text-center">
           <button
-            onClick={() => navigate('/interview')}
+            onClick={() => setIsExpanded(true)}
             className="text-blue-600 hover:text-blue-800 text-sm font-medium"
           >
-            Or start custom practice →
+            Show more practice topics →
           </button>
         </div>
       )}

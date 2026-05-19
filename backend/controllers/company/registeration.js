@@ -17,11 +17,17 @@ import bcrypt from "bcryptjs";
       return res.status(400).json({ message: "Company name and email required" });
     }
 
+    if (!password || password.length < 6) {
+      return res.status(400).json({ message: "Password must be at least 6 characters" });
+    }
+
     // Check existing company
     const existingCompany = await Company.findOne({ email });
     if (existingCompany) {
       return res.status(409).json({ message: "Company already registered" });
     }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
 
     const company = await Company.create({
       companyName,
@@ -30,7 +36,7 @@ import bcrypt from "bcryptjs";
       location,
       industry,
       description,
-      password: await bcrypt.hash(password, 10),
+      password: hashedPassword,
     });
 
     res.status(201).json({

@@ -1,17 +1,19 @@
 import mongoose from "mongoose";
 
 const connectDB = async () => {
-  if (!process.env.MONGO_URI) {
-    console.warn('MONGO_URI not set. Skipping MongoDB connection.');
+  const mongoUri = process.env.MONGODB_URL || process.env.MONGO_URI;
+
+  if (!mongoUri) {
+    console.warn('[DB] MONGODB_URL not set. Skipping MongoDB connection.');
     return;
   }
 
   try {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log('MongoDB Connected Successfully');
+    await mongoose.connect(mongoUri);
+    console.log('[DB] MongoDB Connected Successfully');
   } catch (error) {
-    console.error('MongoDB Connection Failed:', error.message);
-    console.error('Server will continue running, but database features will be unavailable.');
+    console.error('[DB] MongoDB Connection Failed:', error.message);
+    console.error('[DB] Server will continue running, but database features will be unavailable.');
   }
 };
 

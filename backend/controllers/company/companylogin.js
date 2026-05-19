@@ -24,7 +24,7 @@ export const Companylogin = async (req, res) => {
 
     // 3. Generate JWT
     const token = jwt.sign(
-      { id: company._id, email: company.email, role: "company" },
+      { id: company._id, email: company.email, role: "interviewer", userType: "company" },
       process.env.JWT_SECRET || "dev_jwt_secret",
       { expiresIn: "1h" }
     );

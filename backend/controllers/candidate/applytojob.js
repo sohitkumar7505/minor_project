@@ -87,6 +87,9 @@ export const applyToJob = async (req, res) => {
 
   } catch (error) {
     console.error('Error applying to job:', error);
+    if (error.code === 11000) {
+      return res.status(400).json({ success: false, message: 'You have already applied to this internship' });
+    }
     res.status(500).json({ success: false, message: 'Server error: ' + error.message });
   }
 };

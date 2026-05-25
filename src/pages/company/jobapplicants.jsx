@@ -348,6 +348,20 @@ const JobApplicants = () => {
                               </>
                             ) : "🔄 Rescore"}
                           </button>
+
+                          {/* View AI Profile */}
+                          <button
+                            onClick={() => navigate(`/interviewer/candidate/${cand._id}/intelligence`)}
+                            className="btn btn-primary btn-sm"
+                            style={{
+                              marginLeft: 6,
+                              fontSize: "0.75rem",
+                              background: "linear-gradient(135deg, #06b6d4, #8b5cf6)",
+                              border: "none",
+                            }}
+                          >
+                            🧠 View AI Profile
+                          </button>
                         </div>
                       </div>
                     </div>

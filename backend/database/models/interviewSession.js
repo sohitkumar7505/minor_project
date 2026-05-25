@@ -3,7 +3,7 @@ const { Schema } = mongoose;
 
 const InterviewSessionSchema = new Schema(
   {
-    companyId: { type: Schema.Types.ObjectId, ref: 'Company', required: true },
+    companyId: { type: Schema.Types.ObjectId, ref: 'Company', required: false },
     candidateId: { type: Schema.Types.ObjectId, ref: 'Candidate', required: false }, // Optional, can just use candidateEmail/Name if external
     
     // Candidate Context
@@ -22,7 +22,7 @@ const InterviewSessionSchema = new Schema(
     adaptiveQuestioning: { type: Boolean, default: true },
 
     // Security & Join Links
-    secureToken: { type: String, required: true, unique: true },
+    secureToken: { type: String, required: false, unique: true, sparse: true },
     tokenExpiresAt: { type: Date },
     tokenUsed: { type: Boolean, default: false },
 

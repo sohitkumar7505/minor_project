@@ -15,6 +15,8 @@ import CandidateRegister from "./pages/candidate/candidateregister";
 import Profile from "./pages/candidate/candidateprofile";
 import DashboardCandidate from "./pages/candidate/candidatedashbaord";
 import AllJobs from "./pages/candidate/alljobs";
+import CandidateCoaching from "./pages/candidate/CandidateCoaching";
+import CandidateIntelligence from "./pages/interviewer/CandidateIntelligence";
 // company
 import CompanyRegister from "./pages/company/companyregister";
 import CompanyProfile from "./pages/company/companyprofile";
@@ -43,6 +45,8 @@ function App() {
           <Route path="/candidate/dashboard" element={<DashboardCandidate />} />
           <Route path="/candidate/profile" element={<Profile />} />
           <Route path="/candidate/all-jobs" element={<AllJobs />} />
+          <Route path="/candidate/coaching" element={<CandidateCoaching />} />
+          <Route path="/interviewer/candidate/:candidateId/intelligence" element={<CandidateIntelligence />} />
           {/* company */}
           <Route path="/company/register" element={<CompanyRegister />} />
           <Route path="/company/dashboard" element={<DashboardCompany />} />

@@ -1,8 +1,8 @@
 """
-Agent 6: Question Generator Agent (Enhanced)
+Agent 6: Question Generator Agent (Enhanced + Memory)
 Generates adaptive, context-aware interview questions.
-Uses all available signals: resume, GitHub, JD, strategy, history, interviewer instructions.
-Replaces the old question_generator.py (which only used GitHub context).
+Uses all available signals: resume, GitHub, JD, strategy, history,
+interviewer instructions, AND candidate intelligence + semantic dedup.
 """
 
 from __future__ import annotations
@@ -32,10 +32,12 @@ def generate_questions(
     strategy: dict[str, Any] | None = None,
     turn_number: int = 1,
     max_turns: int = 5,
+    candidate_intelligence: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """
     Generate 3-5 adaptive interview question suggestions.
     Questions are grounded in the actual repository, resume, and JD.
+    Now enhanced with candidate intelligence for personalization.
     """
     focus_areas = focus_areas or []
 
@@ -282,3 +284,75 @@ def _get_type_instruction(
             return f"This is phase {turn}: {phase.get('name', '')} — {phase.get('focus', '')}. Question type: {phase.get('question_type', 'technical')}."
 
     return "Generate appropriate technical questions based on the candidate's profile."
+
+
+# ─── Memory-Integrated Async Wrapper ──────────────────────────────────────────
+
+async def generate_questions_with_memory(
+    *,
+    summary: str,
+    context: str,
+    difficulty: str,
+    history: list[dict[str, Any]],
+    candidate_id: str,
+    interview_id: str,
+    control_request: str = "same_level",
+    focus_areas: list[str] | None = None,
+    interviewer_instruction: str = "",
+    candidate_profile: dict[str, Any] | None = None,
+    job_profile: dict[str, Any] | None = None,
+    github_report: dict[str, Any] | None = None,
+    strategy: dict[str, Any] | None = None,
+    turn_number: int = 1,
+    max_turns: int = 5,
+    candidate_intelligence: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """
+    Memory-aware question generation:
+    1. Generate questions using all available intelligence
+    2. Filter out semantically duplicate questions (Qdrant)
+    3. Store selected questions for future dedup
+    """
+    # Generate questions (sync call)
+    questions = generate_questions(
+        summary=summary,
+        context=context,
+        difficulty=difficulty,
+        history=history,
+        control_request=control_request,
+        focus_areas=focus_areas,
+        interviewer_instruction=interviewer_instruction,
+        candidate_profile=candidate_profile,
+        job_profile=job_profile,
+        github_report=github_report,
+        strategy=strategy,
+        turn_number=turn_number,
+        max_turns=max_turns,
+        candidate_intelligence=candidate_intelligence,
+    )
+
+    # Semantic dedup via Qdrant
+    if candidate_id and questions:
+        try:
+            from memory.question_memory import QuestionMemory
+            qmem = QuestionMemory()
+            questions = await qmem.filter_duplicates(
+                questions=questions,
+                candidate_id=candidate_id,
+                threshold=0.85,
+            )
+            logger.info(
+                "[QuestionGen] After semantic dedup: %d questions remain",
+                len(questions),
+            )
+        except Exception as exc:
+            logger.warning("[QuestionGen] Semantic dedup failed (non-fatal): %s", exc)
+
+    # Ensure we have at least 3 questions
+    if len(questions) < 3:
+        fallback = _fallback_questions(difficulty, focus_areas or [], control_request)
+        questions.extend(fallback)
+        questions = questions[:5]
+
+    return questions
+

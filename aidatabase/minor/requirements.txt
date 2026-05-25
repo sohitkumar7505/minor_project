@@ -10,3 +10,8 @@ faiss-cpu>=1.11.0
 requests>=2.32.0
 pydantic>=2.11.0
 langchain-text-splitters>=0.3.0
+# ── Memory Architecture ──────────────────────
+redis>=5.0.0
+qdrant-client>=1.9.0
+motor>=3.4.0
+msgpack>=1.0.0

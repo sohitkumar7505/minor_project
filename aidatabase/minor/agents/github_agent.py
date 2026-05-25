@@ -98,6 +98,67 @@ def analyze_github_repo(repo_url: str) -> dict[str, Any]:
     return report
 
 
+async def analyze_github_repo_cached(repo_url: str) -> tuple[dict[str, Any], str, bool]:
+    """
+    Cache-aware repo analysis.
+    Returns: (github_report, repo_hash, cache_hit)
+
+    Flow:
+      1. Check RepoCache for existing analysis
+      2. If HIT → return cached report (0 tokens, ~200ms)
+      3. If MISS → run full analysis → cache result → return
+    """
+    from memory.repo_cache import RepoCache
+
+    cache = RepoCache()
+    cached, repo_hash = await cache.check_and_load(repo_url)
+
+    if cached:
+        logger.info("[GitHubAgent] CACHE HIT for %s — skipping full analysis", repo_url)
+        report = cached.get("github_report", {})
+        report["repo_url"] = repo_url
+        report["file_count"] = cached.get("file_count", 0)
+        report["chunk_count"] = cached.get("chunk_count", 0)
+        report["all_chunks"] = []  # Not stored in cache; Qdrant has them
+        report["readme_text"] = ""
+        return report, repo_hash, True
+
+    # Cache MISS — run full analysis
+    logger.info("[GitHubAgent] CACHE MISS for %s — running full analysis", repo_url)
+    report = analyze_github_repo(repo_url)
+
+    # Store in Qdrant + cache
+    all_chunks = report.get("all_chunks", [])
+    if all_chunks:
+        try:
+            from db.vector_store import create_qdrant_store
+            from utils.embedder import get_embedding_model
+
+            collection_name = f"repo_{repo_hash[:16]}"
+            embedding_model = get_embedding_model()
+            await create_qdrant_store(
+                chunks=all_chunks,
+                embedding_model=embedding_model,
+                collection_name=collection_name,
+                metadata={"repo_url": repo_url, "repo_hash": repo_hash},
+            )
+
+            # Cache the analysis
+            report_for_cache = {k: v for k, v in report.items() if k not in ("all_chunks", "readme_text", "vector_db")}
+            await cache.cache_repo(
+                repo_hash=repo_hash,
+                repo_url=repo_url,
+                github_report=report_for_cache,
+                qdrant_collection=collection_name,
+                chunk_count=len(all_chunks),
+                file_count=report.get("file_count", 0),
+            )
+        except Exception as exc:
+            logger.warning("[GitHubAgent] Cache/Qdrant store failed (non-fatal): %s", exc)
+
+    return report, repo_hash, False
+
+
 def _deep_analyze(
     *,
     repo_url: str,

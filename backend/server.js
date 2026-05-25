@@ -9,6 +9,7 @@ import candidateRoutes from "./routes/candidate.route.js";
 import companyRoutes from "./routes/company.route.js";
 import interviewRoutes from "./routes/interview.route.js";
 import aiInterviewRoutes from "./routes/aiinterview.route.js";
+import memoryRoutes from "./routes/memory.route.js";
 import cookieParser from "cookie-parser";
 
 dotenv.config();
@@ -179,6 +180,7 @@ app.use("/api/candidate", candidateRoutes);
 app.use("/api/company", companyRoutes);
 app.use("/api/interview", interviewRoutes);
 app.use("/api/ai-interview", aiInterviewRoutes);
+app.use("/api/memory", memoryRoutes);
 
 app.use((err, req, res, next) => {
   console.error("[Server Error]", err.message);

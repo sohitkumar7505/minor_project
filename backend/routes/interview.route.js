@@ -42,6 +42,7 @@ router.post("/start", protect, async (req, res) => {
       feedback: [],
       currentIndex: 0,
       status: "active",
+      secureToken: `mock-${Date.now()}-${Math.random().toString(36).substring(7)}`,
     });
 
     res.json({

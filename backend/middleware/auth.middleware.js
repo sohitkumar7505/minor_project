@@ -19,7 +19,7 @@ export const protect = (req, res, next) => {
  */
 export const interviewerOnly = (req, res, next) => {
   if (!req.user) return res.status(401).json({ message: "Not authorized" });
-  if (req.user.role !== "interviewer" && req.user.role !== "admin") {
+  if (req.user.role !== "interviewer" && req.user.role !== "admin" && req.user.role !== "company") {
     return res.status(403).json({
       message: "Access denied — interviewer role required",
       code: "INTERVIEWER_ONLY",

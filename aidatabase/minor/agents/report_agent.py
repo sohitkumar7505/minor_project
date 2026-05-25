@@ -163,3 +163,76 @@ def _empty_report(avg_score: float = 0.0) -> dict[str, Any]:
         "topics_to_revisit": [], "round_breakdown": [],
         "total_rounds": 0, "average_score": 0.0,
     }
+
+
+# ─── Enhanced Report (Memory-Integrated) ─────────────────────────────────────
+
+async def generate_report_with_memory(
+    history: list[dict[str, Any]],
+    candidate_id: str,
+    session_id: str,
+    behavioral_observations: list[dict[str, Any]] | None = None,
+    mode: str = "real",
+) -> dict[str, Any]:
+    """
+    Generate final report enhanced with:
+    - Behavioral assessment (from BehavioralTracker)
+    - Growth trajectory (from CandidateMemory)
+    - Automatic persistence to MongoDB
+    """
+    # 1. Generate base report
+    report = generate_final_report(history)
+
+    # 2. Add behavioral assessment
+    if behavioral_observations:
+        try:
+            from memory.behavioral_tracker import BehavioralTracker
+            tracker = BehavioralTracker()
+            behavioral_summary = tracker.aggregate_behaviors(behavioral_observations)
+            report["behavioral_assessment"] = behavioral_summary
+        except Exception as exc:
+            logger.warning("[ReportAgent] Behavioral assessment failed: %s", exc)
+            report["behavioral_assessment"] = {}
+
+    # 3. Add growth context
+    if candidate_id:
+        try:
+            from memory.candidate_memory import CandidateMemoryManager
+            cmem = CandidateMemoryManager()
+            growth = await cmem.get_growth_timeline(candidate_id)
+
+            if growth:
+                recent_scores = [g.get("technical_score", 0) for g in growth[-5:]]
+                trend = "stable"
+                if len(recent_scores) >= 3:
+                    if recent_scores[-1] > recent_scores[0] + 1:
+                        trend = "improving"
+                    elif recent_scores[-1] < recent_scores[0] - 1:
+                        trend = "declining"
+
+                report["growth_context"] = {
+                    "previous_interviews": len(growth),
+                    "recent_scores": recent_scores,
+                    "trend": trend,
+                }
+        except Exception as exc:
+            logger.warning("[ReportAgent] Growth context failed: %s", exc)
+
+    # 4. Persist via memory orchestrator
+    if candidate_id and session_id:
+        try:
+            from memory.retrieval_orchestrator import MemoryOrchestrator
+            orchestrator = MemoryOrchestrator.get_instance()
+            await orchestrator.init_providers()
+            await orchestrator.finalize_interview(
+                session_id=session_id,
+                candidate_id=candidate_id,
+                history=history,
+                final_report=report,
+                mode=mode,
+            )
+        except Exception as exc:
+            logger.warning("[ReportAgent] Memory persistence failed: %s", exc)
+
+    return report
+

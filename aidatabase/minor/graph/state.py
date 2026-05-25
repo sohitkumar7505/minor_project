@@ -170,3 +170,30 @@ class InterviewState(TypedDict, total=False):
     # ── Internal caches ──────────────────────────────────────────
     context_cache: dict[str, str]
     errors: list[str]
+
+    # ── Memory Architecture (NEW) ────────────────────────────────
+    # Multi-layer memory references
+    short_term_memory: dict[str, Any]   # Redis session snapshot
+    long_term_memory: dict[str, Any]    # Candidate intelligence from MongoDB
+    candidate_intelligence: dict[str, Any]  # Synthesized intelligence profile
+
+    # Repository context (cached)
+    repo_cache_hit: bool               # Whether repo was loaded from cache
+    repo_hash: str                     # For Qdrant collection lookup
+    qdrant_collection: str             # Qdrant collection name for this repo
+
+    # Candidate behavior tracking
+    candidate_behavior: dict[str, Any]      # Behavioral observations
+    communication_metrics: dict[str, Any]   # Communication tracking
+    behavioral_observations: list[dict[str, Any]]  # Per-turn observations
+    confidence_score: float            # Running confidence estimate (0-10)
+    interview_depth_score: float       # How deep we've probed (0-1)
+
+    # Adaptive interview flow (replaces fixed max_turns)
+    end_interview: bool                # Dynamic end signal
+    end_reason: str                    # Why interview ended
+    signal_strength: float             # 0-1: how much useful signal collected
+    active_topic: str                  # Current focus topic
+
+    # Interview mode
+    interview_mode: str                # "real" | "mock"

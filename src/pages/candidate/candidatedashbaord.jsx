@@ -228,6 +228,9 @@ const DashboardCandidate = () => {
           <button onClick={() => navigate("/candidate/all-jobs")} className="btn btn-primary">
             Browse All Jobs
           </button>
+          <button onClick={() => navigate("/candidate/coaching")} className="btn btn-primary" style={{ background: "linear-gradient(135deg, #06b6d4, #8b5cf6)", border: "none" }}>
+            View Growth & Coaching
+          </button>
           <button onClick={() => navigate("/candidate/profile")} className="btn btn-ghost">
             Update Profile
           </button>

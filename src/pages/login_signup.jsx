@@ -140,7 +140,7 @@ const Login = () => {
           {/* Register links */}
           <div className="mt-8 pt-6 border-t border-slate-100 flex justify-between items-center text-sm font-semibold">
             <Link to="/candidate/resume-upload" className="text-slate-500 hover:text-indigo-600 transition-colors">
-              New Candidate?
+              New Candidate.    ?
             </Link>
             <Link to="/company/register" className="text-slate-500 hover:text-cyan-600 transition-colors">
               New Company?

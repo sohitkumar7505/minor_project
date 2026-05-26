@@ -26,14 +26,14 @@ export const loginCandidate = async (req, res) => {
     const token = jwt.sign(
       { id: candidate._id, email: candidate.personalInfo.email, role: "candidate" },
       process.env.JWT_SECRET || "dev_jwt_secret",
-      { expiresIn: "1h" }
+      { expiresIn: "7d" }
     );
 
     res.cookie("token", token, {
       httpOnly: true, // JS cannot access
       secure: process.env.NODE_ENV === "production", // HTTPS only in prod
       sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-      maxAge: 60 * 60 * 1000, // 1 hour
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     });
 
     return res.status(200).json({

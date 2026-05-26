@@ -1,16 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  GraduationCap,
-  Building2,
-  Mail,
-  Lock,
-  Eye,
-  EyeOff,
-  AlertCircle,
-  Zap
-} from "lucide-react";
+import { GraduationCap, Building2, Mail, Lock, Eye, EyeOff, AlertCircle, Zap } from "lucide-react";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -37,118 +28,53 @@ const Login = () => {
   };
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundImage: "linear-gradient(rgba(3, 7, 18, 0.82), rgba(3, 7, 18, 0.92)), url('/ai_interview_bg.png')",
-      backgroundSize: "cover",
-      backgroundPosition: "center",
-      backgroundAttachment: "fixed",
-      padding: "1.5rem",
-    }}>
-      {/* Floating orbs */}
-      <div style={{
-        position: "fixed", top: "15%", left: "10%", width: 300, height: 300,
-        background: "radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%)",
-        borderRadius: "50%", pointerEvents: "none",
-      }} />
-      <div style={{
-        position: "fixed", bottom: "10%", right: "8%", width: 250, height: 250,
-        background: "radial-gradient(circle, rgba(6,182,212,0.1) 0%, transparent 70%)",
-        borderRadius: "50%", pointerEvents: "none",
-      }} />
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 relative overflow-hidden">
+      {/* Background decorations */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-96 h-96 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-blob"></div>
+        <div className="absolute top-40 -left-40 w-96 h-96 bg-cyan-200 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-blob animation-delay-2000"></div>
+        <div className="absolute -bottom-40 left-1/2 w-96 h-96 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-blob animation-delay-4000"></div>
+      </div>
 
-      <div style={{ width: "100%", maxWidth: 440, position: "relative", zIndex: 1 }}>
+      <div className="w-full max-w-md relative z-10">
         {/* Logo */}
-        <div style={{ textAlign: "center", marginBottom: "2rem" }}>
-          <div style={{
-            display: "inline-flex", alignItems: "center", justifyContent: "center",
-            width: 52, height: 52, borderRadius: 14,
-            background: "linear-gradient(135deg, #8b5cf6, #06b6d4)",
-            marginBottom: "1rem", boxShadow: "0 0 30px rgba(139,92,246,0.35)",
-            color: "#fff",
-          }}>
-            <Zap size={24} fill="white" />
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-500 mb-4 shadow-lg shadow-indigo-200 text-white">
+            <Zap className="w-7 h-7 fill-current" />
           </div>
-          <h1 style={{
-            fontSize: "1.5rem", fontWeight: 800, letterSpacing: "-0.03em",
-            background: "linear-gradient(135deg, #f1f5f9, #a78bfa)",
-            WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-          }}>InternAI</h1>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", marginTop: 4 }}>
-            AI-powered internship platform
-          </p>
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">CareerAI</h1>
+          <p className="text-slate-500 mt-2">Sign in to your account</p>
         </div>
 
         {/* Card */}
-        <div style={{
-          background: "rgba(13,21,38,0.7)",
-          backdropFilter: "blur(16px)",
-          border: "1px solid rgba(255,255,255,0.06)",
-          borderRadius: 20,
-          padding: "2rem",
-          boxShadow: "0 8px 40px rgba(0,0,0,0.5)",
-        }}>
-          <h2 style={{ fontSize: "1.25rem", fontWeight: 700, marginBottom: "0.25rem" }}>
-            Welcome back
-          </h2>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", marginBottom: "1.5rem" }}>
-            Sign in to your account
-          </p>
-
+        <div className="bg-white rounded-3xl p-8 shadow-xl shadow-slate-200/50 border border-slate-100">
+          
           {/* Role Toggle */}
-          <div style={{
-            display: "flex",
-            background: "var(--navy-900)",
-            borderRadius: 10,
-            padding: 4,
-            marginBottom: "1.5rem",
-            border: "1px solid var(--border-default)",
-          }}>
+          <div className="flex bg-slate-100 rounded-xl p-1 mb-8">
             {["candidate", "company"].map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRole(r)}
-                style={{
-                  flex: 1,
-                  padding: "0.5rem",
-                  borderRadius: 8,
-                  border: "none",
-                  cursor: "pointer",
-                  fontWeight: 600,
-                  fontSize: "0.875rem",
-                  fontFamily: "inherit",
-                  transition: "all 0.2s ease",
-                  background: role === r
-                    ? "linear-gradient(135deg, #8b5cf6, #06b6d4)"
-                    : "transparent",
-                  color: role === r ? "#fff" : "var(--text-muted)",
-                  boxShadow: role === r ? "0 2px 12px rgba(139,92,246,0.3)" : "none",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 6,
-                }}
+                className={`flex-1 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+                  role === r
+                    ? "bg-white text-indigo-700 shadow-sm"
+                    : "text-slate-500 hover:text-slate-700"
+                }`}
               >
-                {r === "candidate" ? <GraduationCap size={16} /> : <Building2 size={16} />}
-                <span>{r === "candidate" ? "Candidate" : "Company"}</span>
+                {r === "candidate" ? <GraduationCap size={18} /> : <Building2 size={18} />}
+                <span className="capitalize">{r}</span>
               </button>
             ))}
           </div>
 
-          <form onSubmit={handleLogin}>
+          <form onSubmit={handleLogin} className="space-y-5">
             {/* Email */}
-            <div style={{ marginBottom: "1rem" }}>
-              <label className="form-label">Email address</label>
-              <div style={{ position: "relative" }}>
-                <span style={{
-                  position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)",
-                  color: "var(--text-placeholder)", display: "flex", alignItems: "center",
-                }}>
-                  <Mail size={16} />
+            <div>
+              <label className="block text-sm font-bold text-slate-700 mb-1.5">Email address</label>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                  <Mail size={18} />
                 </span>
                 <input
                   type="email"
@@ -156,21 +82,17 @@ const Login = () => {
                   value={email}
                   required
                   onChange={(e) => setEmail(e.target.value)}
-                  className="input-base"
-                  style={{ paddingLeft: "2.5rem" }}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 pl-11 pr-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                 />
               </div>
             </div>
 
             {/* Password */}
-            <div style={{ marginBottom: "1.25rem" }}>
-              <label className="form-label">Password</label>
-              <div style={{ position: "relative" }}>
-                <span style={{
-                  position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)",
-                  color: "var(--text-placeholder)", display: "flex", alignItems: "center",
-                }}>
-                  <Lock size={16} />
+            <div>
+              <label className="block text-sm font-bold text-slate-700 mb-1.5">Password</label>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                  <Lock size={18} />
                 </span>
                 <input
                   type={showPassword ? "text" : "password"}
@@ -178,36 +100,23 @@ const Login = () => {
                   value={password}
                   required
                   onChange={(e) => setPassword(e.target.value)}
-                  className="input-base"
-                  style={{ paddingLeft: "2.5rem", paddingRight: "3rem" }}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 pl-11 pr-12 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  style={{
-                    position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)",
-                    background: "none", border: "none", cursor: "pointer",
-                    color: "var(--text-muted)", display: "flex", alignItems: "center",
-                  }}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
             </div>
 
             {/* Error */}
             {error && (
-              <div style={{
-                background: "rgba(239,68,68,0.1)",
-                border: "1px solid rgba(239,68,68,0.3)",
-                borderRadius: 8, padding: "0.625rem 0.875rem",
-                color: "var(--red-400)", fontSize: "0.8125rem",
-                marginBottom: "1rem",
-                display: "flex",
-                alignItems: "center",
-              }}>
-                <AlertCircle size={16} style={{ marginRight: 6, flexShrink: 0 }} />
-                <span>{error}</span>
+              <div className="bg-red-50 border border-red-100 rounded-xl p-3 text-red-600 text-sm flex items-center gap-2">
+                <AlertCircle size={16} className="shrink-0" />
+                <span className="font-medium">{error}</span>
               </div>
             )}
 
@@ -215,55 +124,29 @@ const Login = () => {
             <button
               type="submit"
               disabled={loading}
-              className="btn btn-primary btn-lg"
-              style={{ width: "100%", marginBottom: "1.5rem" }}
+              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl py-3.5 transition-colors flex items-center justify-center gap-2 shadow-lg shadow-indigo-200"
             >
               {loading ? (
                 <>
-                  <span className="spin" style={{
-                    width: 16, height: 16, border: "2px solid rgba(255,255,255,0.3)",
-                    borderTopColor: "#fff", borderRadius: "50%", display: "inline-block",
-                  }} />
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   Signing in...
                 </>
-              ) : `Sign in as ${role === "candidate" ? "Candidate" : "Company"}`}
+              ) : (
+                `Sign in as ${role === "candidate" ? "Candidate" : "Company"}`
+              )}
             </button>
-
-            {/* Register links */}
-            <div style={{
-              display: "flex", justifyContent: "space-between",
-              paddingTop: "1rem",
-              borderTop: "1px solid var(--border-default)",
-            }}>
-              <Link
-                to="/candidate/resume-upload"
-                style={{
-                  fontSize: "0.8125rem", color: "var(--text-muted)",
-                  transition: "color 0.15s",
-                }}
-                onMouseOver={e => e.target.style.color = "var(--purple-400)"}
-                onMouseOut={e => e.target.style.color = "var(--text-muted)"}
-              >
-                Register as Candidate →
-              </Link>
-              <Link
-                to="/company/register"
-                style={{
-                  fontSize: "0.8125rem", color: "var(--text-muted)",
-                  transition: "color 0.15s",
-                }}
-                onMouseOver={e => e.target.style.color = "var(--cyan-400)"}
-                onMouseOut={e => e.target.style.color = "var(--text-muted)"}
-              >
-                Register as Company →
-              </Link>
-            </div>
           </form>
-        </div>
 
-        <p style={{ textAlign: "center", marginTop: "1.5rem", fontSize: "0.75rem", color: "var(--text-muted)" }}>
-          By continuing, you agree to our Terms of Service and Privacy Policy.
-        </p>
+          {/* Register links */}
+          <div className="mt-8 pt-6 border-t border-slate-100 flex justify-between items-center text-sm font-semibold">
+            <Link to="/candidate/resume-upload" className="text-slate-500 hover:text-indigo-600 transition-colors">
+              New Candidate?
+            </Link>
+            <Link to="/company/register" className="text-slate-500 hover:text-cyan-600 transition-colors">
+              New Company?
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );

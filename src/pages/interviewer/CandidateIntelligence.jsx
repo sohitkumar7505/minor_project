@@ -172,7 +172,25 @@ export default function CandidateIntelligence() {
 
                   {candidate.resume?.resumeText && (
                     <div>
-                      <strong style={{ display: "block", fontSize: "0.8125rem", color: "var(--text-muted)", textTransform: "uppercase", marginBottom: 6 }}>Resume Preview</strong>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                        <strong style={{ fontSize: "0.8125rem", color: "var(--text-muted)", textTransform: "uppercase" }}>Resume Preview</strong>
+                        {candidate.resume?.resumeUrl && (
+                          <a
+                            href={`/api/candidate/resume/raw/${candidateId}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{
+                              fontSize: "0.75rem",
+                              color: "#a78bfa",
+                              textDecoration: "underline",
+                              fontWeight: 600,
+                              cursor: "pointer",
+                            }}
+                          >
+                            📄 Open Original Resume File
+                          </a>
+                        )}
+                      </div>
                       <div style={{
                         background: "rgba(0,0,0,0.2)", padding: "1rem", borderRadius: 8,
                         fontSize: "0.8125rem", color: "var(--text-muted)",

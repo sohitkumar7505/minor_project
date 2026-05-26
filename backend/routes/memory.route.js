@@ -31,8 +31,8 @@ router.get('/coaching/:candidateId', protect, getCoachingRecommendations);
 
 // ── Interview History & Reports ──────────────────────────────────────────────
 
-// Get paginated interview history
-router.get('/history/:candidateId', protect, interviewerOnly, getHistory);
+// Get paginated interview history (candidates can see their own history)
+router.get('/history/:candidateId', protect, getHistory);
 
 // Get specific interview report
 router.get('/report/:interviewId', protect, interviewerOnly, getReport);

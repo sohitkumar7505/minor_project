@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import CandidateNavbar from "../../components/candidate/navbar";
-import { useTheme } from "../../context/ThemeContext";
+import AppLayout from "../../components/layout/AppLayout";
+import { User, Zap, GraduationCap, Target, FileText, ChevronRight, CheckCircle, AlertCircle } from "lucide-react";
 
 const Profile = () => {
   const [candidate, setCandidate] = useState(null);
   const [loading, setLoading] = useState(true);
-  const { theme } = useTheme();
 
   useEffect(() => {
     axios
@@ -16,62 +15,15 @@ const Profile = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  const card = {
-    background: "var(--theme-card-solid)",
-    border: "1px solid var(--theme-border)",
-    borderRadius: 14,
-    padding: "1.5rem",
-    marginBottom: "1.25rem",
-    transition: "background 0.25s, border-color 0.25s",
-  };
-
-  const sectionTitle = {
-    fontSize: "0.75rem",
-    fontWeight: 700,
-    letterSpacing: "0.08em",
-    textTransform: "uppercase",
-    color: "var(--purple-400)",
-    marginBottom: "1rem",
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-  };
-
-  const infoRow = {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    padding: "0.5rem 0",
-    borderBottom: "1px solid var(--theme-border)",
-    fontSize: "0.875rem",
-    gap: 16,
-  };
-
-  const label = {
-    color: "var(--theme-text-muted)",
-    fontWeight: 500,
-    flexShrink: 0,
-    width: 120,
-  };
-
-  const value = {
-    color: "var(--theme-text)",
-    textAlign: "right",
-    wordBreak: "break-word",
-  };
-
   if (loading) {
     return (
-      <div className="dashboard-layout">
-        <CandidateNavbar />
-        <div className="dashboard-content">
-          <div style={{ maxWidth: 720, margin: "0 auto" }}>
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="skeleton" style={{ height: 160, marginBottom: "1.25rem", borderRadius: 14 }} />
-            ))}
-          </div>
+      <AppLayout>
+        <div className="max-w-4xl mx-auto space-y-6 p-6">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-40 bg-slate-100 animate-pulse rounded-2xl border border-slate-200" />
+          ))}
         </div>
-      </div>
+      </AppLayout>
     );
   }
 
@@ -92,199 +44,211 @@ const Profile = () => {
       )
     : 0;
 
+  const InfoRow = ({ label, value }) => (
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between py-3 border-b border-slate-100 last:border-0 gap-1 sm:gap-4">
+      <span className="text-sm font-bold text-slate-500 shrink-0 sm:w-32">{label}</span>
+      <span className="text-sm font-semibold text-slate-900 text-left sm:text-right break-words">{value || <span className="text-slate-400 italic">Not set</span>}</span>
+    </div>
+  );
+
   return (
-    <div className="dashboard-layout">
-      <CandidateNavbar candidateName={candidate?.personalInfo?.name} />
+    <AppLayout>
+      <div className="max-w-4xl mx-auto space-y-6 p-6">
 
-      <div className="dashboard-content" style={{ backgroundImage: "var(--theme-hero)" }}>
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
+        {/* Page header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">My Profile</h1>
+          <p className="text-slate-500 mt-2">
+            Manage your personal information and preferences.
+          </p>
+        </div>
 
-          {/* Page header */}
-          <div style={{ marginBottom: "1.75rem" }}>
-            <h2 style={{
-              fontSize: "1.625rem", fontWeight: 800, letterSpacing: "-0.03em",
-              background: "linear-gradient(135deg, var(--theme-text), var(--purple-300))",
-              WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-            }}>My Profile</h2>
-            <p style={{ color: "var(--theme-text-muted)", marginTop: 4, fontSize: "0.875rem" }}>
-              Manage your personal information and preferences.
+        {/* Profile Hero Card */}
+        <div className="bg-gradient-to-br from-indigo-50 to-cyan-50 border border-indigo-100 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-6 sm:gap-8 shadow-sm">
+          {/* Avatar */}
+          <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-3xl font-extrabold text-white shadow-lg shadow-indigo-200 shrink-0">
+            {candidate?.personalInfo?.name?.[0]?.toUpperCase() || "?"}
+          </div>
+
+          <div className="flex-1 w-full">
+            <h3 className="text-2xl font-bold text-slate-900 mb-1">
+              {candidate?.personalInfo?.name || "—"}
+            </h3>
+            <p className="text-sm font-medium text-slate-500 mb-4">
+              {candidate?.personalInfo?.email || "—"} • {candidate?.personalInfo?.location || "—"}
             </p>
-          </div>
-
-          {/* Profile Hero Card */}
-          <div style={{
-            ...card,
-            background: "linear-gradient(135deg, rgba(139,92,246,0.12) 0%, rgba(6,182,212,0.08) 100%)",
-            border: "1px solid rgba(139,92,246,0.2)",
-            display: "flex", alignItems: "center", gap: "1.5rem", flexWrap: "wrap",
-          }}>
-            {/* Avatar */}
-            <div style={{
-              width: 72, height: 72, borderRadius: "50%", flexShrink: 0,
-              background: "linear-gradient(135deg, #8b5cf6, #06b6d4)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: "1.75rem", fontWeight: 800, color: "#fff",
-              boxShadow: "0 0 30px rgba(139,92,246,0.35)",
-            }}>
-              {candidate?.personalInfo?.name?.[0]?.toUpperCase() || "?"}
-            </div>
-
-            <div style={{ flex: 1, minWidth: 180 }}>
-              <h3 style={{ fontSize: "1.25rem", fontWeight: 800, marginBottom: 4 }}>
-                {candidate?.personalInfo?.name || "—"}
-              </h3>
-              <p style={{ fontSize: "0.875rem", color: "var(--theme-text-muted)", marginBottom: 8 }}>
-                {candidate?.personalInfo?.email || "—"} · {candidate?.personalInfo?.location || "—"}
-              </p>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <span className={`badge ${candidate?.profileCompleted ? "badge-green" : "badge-yellow"}`}>
-                  {candidate?.profileCompleted ? "✓ Profile Complete" : "⚠ Incomplete Profile"}
+            <div className="flex flex-wrap gap-2">
+              <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border ${candidate?.profileCompleted ? "bg-green-50 text-green-700 border-green-200" : "bg-yellow-50 text-yellow-700 border-yellow-200"}`}>
+                {candidate?.profileCompleted ? <><CheckCircle size={12} /> Profile Complete</> : <><AlertCircle size={12} /> Incomplete Profile</>}
+              </span>
+              {candidate?.experienceLevel && (
+                <span className="inline-flex items-center px-3 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full text-xs font-bold">
+                  {candidate.experienceLevel}
                 </span>
-                {candidate?.experienceLevel && (
-                  <span className="badge badge-purple">{candidate.experienceLevel}</span>
-                )}
-                <span className="badge badge-cyan">Score: {candidate?.aiProfile?.profileScore || 0}</span>
-              </div>
-            </div>
-
-            {/* Profile Completeness */}
-            <div style={{ minWidth: 160 }}>
-              <div style={{
-                display: "flex", justifyContent: "space-between",
-                fontSize: "0.75rem", marginBottom: 6,
-                color: "var(--theme-text-muted)",
-              }}>
-                <span>Profile strength</span>
-                <span style={{ color: "var(--purple-400)", fontWeight: 700 }}>{completeness}%</span>
-              </div>
-              <div style={{ height: 6, background: "rgba(255,255,255,0.1)", borderRadius: 4 }}>
-                <div style={{
-                  height: "100%", width: `${completeness}%`,
-                  background: "linear-gradient(90deg, #8b5cf6, #06b6d4)",
-                  borderRadius: 4, transition: "width 0.5s ease",
-                }} />
-              </div>
+              )}
+              <span className="inline-flex items-center px-3 py-1 bg-cyan-50 text-cyan-700 border border-cyan-200 rounded-full text-xs font-bold">
+                Score: {candidate?.aiProfile?.profileScore || 0}
+              </span>
             </div>
           </div>
 
-          {/* Personal Info */}
-          <div style={card}>
-            <p style={sectionTitle}>👤 Personal Information</p>
-            {[
-              { label: "Full Name", val: candidate?.personalInfo?.name },
-              { label: "Email", val: candidate?.personalInfo?.email },
-              { label: "Phone", val: candidate?.personalInfo?.phone },
-              { label: "Location", val: candidate?.personalInfo?.location },
-            ].map(({ label: l, val }) => (
-              <div key={l} style={infoRow}>
-                <span style={label}>{l}</span>
-                <span style={value}>{val || <span style={{ color: "var(--theme-placeholder)" }}>Not set</span>}</span>
-              </div>
-            ))}
+          {/* Profile Completeness */}
+          <div className="w-full sm:w-48 bg-white/60 p-4 rounded-2xl border border-white shrink-0">
+            <div className="flex justify-between items-center text-sm font-bold mb-2">
+              <span className="text-slate-500">Strength</span>
+              <span className="text-indigo-600">{completeness}%</span>
+            </div>
+            <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-gradient-to-r from-indigo-500 to-cyan-500 transition-all duration-500"
+                style={{ width: `${completeness}%` }}
+              />
+            </div>
           </div>
+        </div>
 
-          {/* Skills */}
-          <div style={card}>
-            <p style={sectionTitle}>⚡ Skills</p>
-            <div style={{ marginBottom: "1rem" }}>
-              <p style={{ fontSize: "0.8125rem", color: "var(--theme-text-muted)", marginBottom: 8 }}>Technical</p>
+        {/* Personal Info */}
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-2 mb-4">
+            <User size={16} /> Personal Information
+          </h3>
+          <div className="flex flex-col">
+            <InfoRow label="Full Name" value={candidate?.personalInfo?.name} />
+            <InfoRow label="Email" value={candidate?.personalInfo?.email} />
+            <InfoRow label="Phone" value={candidate?.personalInfo?.phone} />
+            <InfoRow label="Location" value={candidate?.personalInfo?.location} />
+          </div>
+        </div>
+
+        {/* Skills */}
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-2 mb-6">
+            <Zap size={16} /> Skills
+          </h3>
+          <div className="space-y-6">
+            <div>
+              <h4 className="text-sm font-bold text-slate-500 mb-3">Technical Skills</h4>
               {candidate?.skills?.technical?.length > 0 ? (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                <div className="flex flex-wrap gap-2">
                   {candidate.skills.technical.map((s) => (
-                    <span key={s} className="badge badge-purple">{s}</span>
+                    <span key={s} className="px-3 py-1.5 bg-indigo-50 text-indigo-700 border border-indigo-100 rounded-lg text-sm font-bold">
+                      {s}
+                    </span>
                   ))}
                 </div>
               ) : (
-                <span style={{ fontSize: "0.875rem", color: "var(--theme-placeholder)" }}>No technical skills added</span>
+                <span className="text-sm font-medium text-slate-400 italic">No technical skills added</span>
               )}
             </div>
             <div>
-              <p style={{ fontSize: "0.8125rem", color: "var(--theme-text-muted)", marginBottom: 8 }}>Soft Skills</p>
+              <h4 className="text-sm font-bold text-slate-500 mb-3">Soft Skills</h4>
               {candidate?.skills?.soft?.length > 0 ? (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                <div className="flex flex-wrap gap-2">
                   {candidate.skills.soft.map((s) => (
-                    <span key={s} className="badge badge-cyan">{s}</span>
+                    <span key={s} className="px-3 py-1.5 bg-cyan-50 text-cyan-700 border border-cyan-100 rounded-lg text-sm font-bold">
+                      {s}
+                    </span>
                   ))}
                 </div>
               ) : (
-                <span style={{ fontSize: "0.875rem", color: "var(--theme-placeholder)" }}>No soft skills added</span>
+                <span className="text-sm font-medium text-slate-400 italic">No soft skills added</span>
               )}
             </div>
           </div>
+        </div>
 
-          {/* Experience & Preferences */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1.25rem", marginBottom: "1.25rem" }}>
-            <div style={{ ...card, marginBottom: 0 }}>
-              <p style={sectionTitle}>📈 Experience</p>
-              <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--purple-300)" }}>
-                {candidate?.experienceLevel || "—"}
-              </div>
+        {/* Experience & Preferences Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-2 mb-4">
+              <GraduationCap size={16} /> Experience Level
+            </h3>
+            <div className="text-2xl font-extrabold text-slate-800">
+              {candidate?.experienceLevel || "—"}
             </div>
-            <div style={{ ...card, marginBottom: 0 }}>
-              <p style={sectionTitle}>🎯 Preferences</p>
-              <div style={{ marginBottom: 8 }}>
-                <p style={{ fontSize: "0.75rem", color: "var(--theme-text-muted)", marginBottom: 4 }}>Domains</p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-                  {candidate?.preferences?.domains?.length > 0
-                    ? candidate.preferences.domains.map((d) => <span key={d} className="badge badge-purple">{d}</span>)
-                    : <span style={{ fontSize: "0.8125rem", color: "var(--theme-placeholder)" }}>None set</span>}
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-2 mb-4">
+              <Target size={16} /> Preferences
+            </h3>
+            <div className="space-y-4">
+              <div>
+                <h4 className="text-xs font-bold text-slate-500 mb-2">Domains</h4>
+                <div className="flex flex-wrap gap-2">
+                  {candidate?.preferences?.domains?.length > 0 ? (
+                    candidate.preferences.domains.map((d) => (
+                      <span key={d} className="px-2.5 py-1 bg-slate-100 text-slate-700 rounded text-xs font-bold">{d}</span>
+                    ))
+                  ) : (
+                    <span className="text-xs text-slate-400 italic">None set</span>
+                  )}
                 </div>
               </div>
               <div>
-                <p style={{ fontSize: "0.75rem", color: "var(--theme-text-muted)", marginBottom: 4 }}>Work type</p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-                  {candidate?.preferences?.internshipType?.length > 0
-                    ? candidate.preferences.internshipType.map((t) => <span key={t} className="badge badge-cyan">{t}</span>)
-                    : <span style={{ fontSize: "0.8125rem", color: "var(--theme-placeholder)" }}>None set</span>}
+                <h4 className="text-xs font-bold text-slate-500 mb-2">Work Type</h4>
+                <div className="flex flex-wrap gap-2">
+                  {candidate?.preferences?.internshipType?.length > 0 ? (
+                    candidate.preferences.internshipType.map((t) => (
+                      <span key={t} className="px-2.5 py-1 bg-slate-100 text-slate-700 rounded text-xs font-bold">{t}</span>
+                    ))
+                  ) : (
+                    <span className="text-xs text-slate-400 italic">None set</span>
+                  )}
                 </div>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Resume */}
-          <div style={card}>
-            <p style={sectionTitle}>📄 Resume</p>
-            {candidate?.resume?.resumeUrl ? (
-              <a
-                href={candidate.resume.resumeUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-primary btn-sm"
-                style={{ textDecoration: "none" }}
-              >
-                📎 View Uploaded Resume
+        {/* Resume */}
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-2 mb-4">
+            <FileText size={16} /> Resume
+          </h3>
+          {candidate?.resume?.resumeUrl ? (
+            <a
+              href={`/api/candidate/resume/raw/${candidate._id}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold px-4 py-2.5 rounded-xl transition-colors text-sm"
+            >
+              <FileText size={16} /> View Uploaded Resume
+            </a>
+          ) : (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50 border border-slate-200 p-4 rounded-xl">
+              <span className="text-slate-600 text-sm font-medium">
+                No resume uploaded yet.
+              </span>
+              <a href="/candidate/resume-upload" className="inline-flex items-center gap-1 bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 font-bold text-sm px-4 py-2 rounded-lg transition-colors">
+                Upload Resume <ChevronRight size={16} />
               </a>
-            ) : (
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem" }}>
-                <span style={{ color: "var(--theme-text-muted)", fontSize: "0.875rem" }}>
-                  No resume uploaded yet.
-                </span>
-                <a href="/candidate/resume-upload" className="btn btn-ghost btn-sm">
-                  Upload Resume →
-                </a>
-              </div>
-            )}
-          </div>
+            </div>
+          )}
+        </div>
 
-          {/* Education */}
-          {candidate?.education?.length > 0 && (
-            <div style={card}>
-              <p style={sectionTitle}>🎓 Education</p>
+        {/* Education */}
+        {candidate?.education?.length > 0 && (
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-2 mb-4">
+              <GraduationCap size={16} /> Education
+            </h3>
+            <div className="space-y-4">
               {candidate.education.map((edu, i) => (
-                <div key={i} style={{ ...infoRow, flexDirection: "column", alignItems: "flex-start" }}>
-                  <p style={{ fontWeight: 600, fontSize: "0.9375rem" }}>
+                <div key={i} className="border-b border-slate-100 last:border-0 pb-4 last:pb-0">
+                  <p className="font-bold text-slate-900 text-base mb-1">
                     {edu.degree} in {edu.branch}
                   </p>
-                  <p style={{ fontSize: "0.8125rem", color: "var(--theme-text-muted)" }}>
-                    {edu.institute} · {edu.startYear}–{edu.endYear || "Present"}
+                  <p className="text-sm font-medium text-slate-500">
+                    {edu.institute} • {edu.startYear} – {edu.endYear || "Present"}
                   </p>
                 </div>
               ))}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
-    </div>
+    </AppLayout>
   );
 };
 

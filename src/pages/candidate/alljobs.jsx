@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import CandidateNavbar from "../../components/candidate/navbar";
+import AppLayout from "../../components/layout/AppLayout";
+import { Search, MapPin, Briefcase, Filter, CheckCircle, RefreshCw, Building2 } from "lucide-react";
 
 const AllJobs = () => {
   const [jobs, setJobs] = useState([]);
@@ -57,80 +58,58 @@ const AllJobs = () => {
   const uniqueTypes = [...new Set(jobs.map(j => j.internshipType).filter(Boolean))];
   const uniqueLocations = [...new Set(jobs.map(j => j.location).filter(Boolean))];
 
-  const inputStyle = {
-    background: "var(--navy-900)", border: "1px solid var(--border-default)",
-    borderRadius: 8, color: "var(--text-primary)", padding: "0.5rem 0.875rem",
-    fontSize: "0.875rem", fontFamily: "inherit", outline: "none", width: "100%",
-    transition: "border-color 0.15s",
-  };
-
   return (
-    <div className="dashboard-layout">
-      <CandidateNavbar />
-
-      <div className="dashboard-content">
+    <AppLayout>
+      <div className="max-w-6xl mx-auto space-y-6 p-6">
 
         {/* Header */}
-        <div style={{ marginBottom: "1.75rem" }}>
-          <h2 style={{
-            fontSize: "1.625rem", fontWeight: 800, letterSpacing: "-0.03em",
-            background: "linear-gradient(135deg, var(--text-primary), var(--cyan-300))",
-            WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-          }}>Browse Internships</h2>
-          <p style={{ color: "var(--text-muted)", marginTop: 4, fontSize: "0.875rem" }}>
-            {filteredJobs.length} opportunities available
+        <div className="mb-8">
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Browse Internships</h1>
+          <p className="text-slate-500 mt-2">
+            {filteredJobs.length} {filteredJobs.length === 1 ? 'opportunity' : 'opportunities'} available
           </p>
         </div>
 
         {/* Filters */}
-        <div style={{
-          background: "var(--navy-800)", border: "1px solid var(--border-default)",
-          borderRadius: 14, padding: "1.25rem", marginBottom: "1.5rem",
-          display: "grid", gridTemplateColumns: "2fr 1fr 1fr auto", gap: "0.875rem", alignItems: "end",
-        }}>
-          <div>
-            <label className="form-label">Search</label>
-            <div style={{ position: "relative" }}>
-              <span style={{
-                position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)",
-                color: "var(--text-placeholder)", fontSize: "0.9rem", pointerEvents: "none",
-              }}>🔍</span>
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row gap-4 items-end">
+          <div className="flex-1 w-full">
+            <label className="block text-sm font-bold text-slate-700 mb-1.5">Search</label>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
               <input
                 type="text"
-                placeholder="Search by title, company, skills…"
+                placeholder="Search by title, company..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                style={{ ...inputStyle, paddingLeft: "2.25rem" }}
-                onFocus={(e) => e.target.style.borderColor = "var(--purple-500)"}
-                onBlur={(e) => e.target.style.borderColor = "var(--border-default)"}
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 pl-9 pr-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm"
               />
             </div>
           </div>
-          <div>
-            <label className="form-label">Type</label>
+          <div className="w-full md:w-48">
+            <label className="block text-sm font-bold text-slate-700 mb-1.5">Type</label>
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              style={{ ...inputStyle, appearance: "none" }}
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm appearance-none"
             >
-              <option value="" style={{ background: "#0d1526" }}>All Types</option>
-              {uniqueTypes.map(t => <option key={t} value={t} style={{ background: "#0d1526" }}>{t}</option>)}
+              <option value="">All Types</option>
+              {uniqueTypes.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
-          <div>
-            <label className="form-label">Location</label>
+          <div className="w-full md:w-48">
+            <label className="block text-sm font-bold text-slate-700 mb-1.5">Location</label>
             <select
               value={selectedLocation}
               onChange={(e) => setSelectedLocation(e.target.value)}
-              style={{ ...inputStyle, appearance: "none" }}
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm appearance-none"
             >
-              <option value="" style={{ background: "#0d1526" }}>All Locations</option>
-              {uniqueLocations.map(l => <option key={l} value={l} style={{ background: "#0d1526" }}>{l}</option>)}
+              <option value="">All Locations</option>
+              {uniqueLocations.map(l => <option key={l} value={l}>{l}</option>)}
             </select>
           </div>
           <button
             onClick={() => { setSearchTerm(""); setSelectedType(""); setSelectedLocation(""); }}
-            className="btn btn-ghost btn-sm"
+            className="w-full md:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl py-2.5 px-6 transition-colors text-sm"
           >
             Clear
           </button>
@@ -138,108 +117,90 @@ const AllJobs = () => {
 
         {/* Job Cards */}
         {loading ? (
-          <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+          <div className="space-y-4">
             {[1,2,3,4].map(i => (
-              <div key={i} className="skeleton" style={{ height: 140, borderRadius: 14 }} />
+              <div key={i} className="h-36 bg-slate-100 animate-pulse rounded-2xl border border-slate-200" />
             ))}
           </div>
         ) : filteredJobs.length === 0 ? (
-          <div style={{
-            background: "var(--navy-800)", border: "1px solid var(--border-default)",
-            borderRadius: 16, padding: "3rem", textAlign: "center",
-          }}>
-            <div style={{ fontSize: "3rem", marginBottom: 16 }}>🔍</div>
-            <h3 style={{ fontWeight: 700, marginBottom: 8 }}>
+          <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center shadow-sm">
+            <div className="text-5xl mb-4">🔍</div>
+            <h3 className="text-xl font-bold text-slate-900 mb-2">
               {jobs.length === 0 ? "No jobs available yet" : "No results match your filters"}
             </h3>
-            <p style={{ color: "var(--text-muted)", fontSize: "0.875rem" }}>
+            <p className="text-slate-500 text-sm">
               {jobs.length === 0 ? "Check back soon for new opportunities." : "Try adjusting your search criteria."}
             </p>
           </div>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.875rem" }}>
+          <div className="space-y-4">
             {filteredJobs.map((job) => (
               <div
                 key={job._id}
-                style={{
-                  background: "var(--navy-800)", border: "1px solid var(--border-default)",
-                  borderRadius: 14, padding: "1.5rem",
-                  transition: "border-color 0.2s, transform 0.2s",
-                }}
-                onMouseOver={e => { e.currentTarget.style.borderColor = "var(--purple-500)"; e.currentTarget.style.transform = "translateY(-1px)"; }}
-                onMouseOut={e => { e.currentTarget.style.borderColor = "var(--border-default)"; e.currentTarget.style.transform = "translateY(0)"; }}
+                className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all flex flex-col md:flex-row gap-6 justify-between items-start"
               >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem" }}>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-                      <div style={{
-                        width: 40, height: 40, borderRadius: 10,
-                        background: "linear-gradient(135deg, rgba(139,92,246,0.2), rgba(6,182,212,0.2))",
-                        border: "1px solid rgba(139,92,246,0.2)",
-                        display: "flex", alignItems: "center", justifyContent: "center",
-                        fontSize: "1rem", flexShrink: 0,
-                      }}>🏢</div>
-                      <div>
-                        <h3 style={{ fontWeight: 700, fontSize: "1.0625rem", marginBottom: 1 }}>{job.title}</h3>
-                        <p style={{ fontSize: "0.8125rem", color: "var(--text-muted)" }}>
-                          {job.companyId?.companyName || "Company"} · {job.location}
-                        </p>
-                      </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-4 mb-3">
+                    <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 shrink-0">
+                      <Building2 size={24} />
                     </div>
-
-                    {job.description && (
-                      <p style={{
-                        fontSize: "0.8125rem", color: "var(--text-muted)",
-                        marginBottom: 10, lineHeight: 1.5,
-                        display: "-webkit-box", WebkitLineClamp: 2,
-                        WebkitBoxOrient: "vertical", overflow: "hidden",
-                      }}>
-                        {job.description}
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900">{job.title}</h3>
+                      <p className="text-sm text-slate-500 font-medium">
+                        {job.companyId?.companyName || "Company"} • {job.location}
                       </p>
-                    )}
-
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                      <span className="badge badge-purple">₹{job.stipend}/mo</span>
-                      <span className="badge badge-cyan">{job.internshipType}</span>
-                      {job.durationMonths && <span className="badge badge-gray">{job.durationMonths} months</span>}
-                      {job.deadline && (
-                        <span className="badge badge-yellow">
-                          Deadline: {new Date(job.deadline).toLocaleDateString()}
-                        </span>
-                      )}
                     </div>
                   </div>
 
-                  <div style={{ flexShrink: 0 }}>
-                    {appliedJobs.has(job._id) ? (
-                      <span className="badge badge-green" style={{ padding: "0.5rem 1rem", fontSize: "0.8125rem" }}>
-                        ✓ Applied
+                  {job.description && (
+                    <p className="text-sm text-slate-600 mb-4 line-clamp-2 leading-relaxed">
+                      {job.description}
+                    </p>
+                  )}
+
+                  <div className="flex flex-wrap gap-2">
+                    <span className="bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-bold px-2.5 py-1 rounded-md">
+                      ₹{job.stipend}/mo
+                    </span>
+                    <span className="bg-cyan-50 text-cyan-700 border border-cyan-100 text-xs font-bold px-2.5 py-1 rounded-md">
+                      {job.internshipType}
+                    </span>
+                    {job.durationMonths && (
+                      <span className="bg-slate-100 text-slate-600 border border-slate-200 text-xs font-bold px-2.5 py-1 rounded-md">
+                        {job.durationMonths} months
                       </span>
-                    ) : (
-                      <button
-                        onClick={() => handleApply(job._id)}
-                        disabled={applying === job._id}
-                        className="btn btn-primary btn-sm"
-                      >
-                        {applying === job._id ? (
-                          <>
-                            <span className="spin" style={{
-                              width: 12, height: 12, border: "2px solid rgba(255,255,255,0.3)",
-                              borderTopColor: "#fff", borderRadius: "50%", display: "inline-block",
-                            }} />
-                            Applying...
-                          </>
-                        ) : "Apply Now"}
-                      </button>
+                    )}
+                    {job.deadline && (
+                      <span className="bg-yellow-50 text-yellow-700 border border-yellow-100 text-xs font-bold px-2.5 py-1 rounded-md">
+                        Deadline: {new Date(job.deadline).toLocaleDateString()}
+                      </span>
                     )}
                   </div>
+                </div>
+
+                <div className="shrink-0 w-full md:w-auto">
+                  {appliedJobs.has(job._id) ? (
+                    <span className="inline-flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 font-bold text-sm px-4 py-2.5 rounded-xl w-full md:w-auto justify-center">
+                      <CheckCircle size={16} /> Applied
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => handleApply(job._id)}
+                      disabled={applying === job._id}
+                      className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-6 py-2.5 rounded-xl transition-colors shadow-sm w-full md:w-auto flex items-center justify-center gap-2"
+                    >
+                      {applying === job._id ? (
+                        <><RefreshCw size={16} className="animate-spin" /> Applying...</>
+                      ) : "Apply Now"}
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
           </div>
         )}
       </div>
-    </div>
+    </AppLayout>
   );
 };
 

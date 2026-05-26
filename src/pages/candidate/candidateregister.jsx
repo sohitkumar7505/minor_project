@@ -1,8 +1,30 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import axios from "axios";
+import { User, Mail, Phone, MapPin, TrendingUp, Cpu, MessageCircle, Target, Briefcase, Lock, Eye, EyeOff, AlertCircle } from "lucide-react";
 
 const STEPS = ["Personal Info", "Skills & Preferences", "Set Password"];
+
+const Field = ({ icon: Icon, label, name, type = "text", placeholder, value, onChange, children }) => (
+  <div className="mb-4">
+    <label className="block text-sm font-bold text-slate-700 mb-1.5">{label}</label>
+    <div className="relative">
+      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+        <Icon size={18} />
+      </span>
+      {children || (
+        <input
+          type={type}
+          name={name}
+          placeholder={placeholder}
+          value={value}
+          onChange={onChange}
+          className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 pl-11 pr-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+        />
+      )}
+    </div>
+  </div>
+);
 
 const CandidateRegister = () => {
   const navigate = useNavigate();
@@ -77,172 +99,111 @@ const CandidateRegister = () => {
     }
   };
 
-  const inputStyle = {
-    width: "100%",
-    background: "var(--navy-900)",
-    border: "1px solid var(--border-default)",
-    borderRadius: 10,
-    color: "var(--text-primary)",
-    padding: "0.625rem 0.875rem 0.625rem 2.5rem",
-    fontSize: "0.875rem",
-    fontFamily: "inherit",
-    outline: "none",
-    transition: "border-color 0.15s, box-shadow 0.15s",
-  };
 
-  const Field = ({ icon, label, name, type = "text", placeholder, children }) => (
-    <div style={{ marginBottom: "1rem" }}>
-      <label className="form-label">{label}</label>
-      <div style={{ position: "relative" }}>
-        <span style={{
-          position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)",
-          color: "var(--text-placeholder)", fontSize: "0.9rem", pointerEvents: "none",
-        }}>{icon}</span>
-        {children || (
-          <input
-            type={type}
-            name={name}
-            placeholder={placeholder}
-            value={form[name]}
-            onChange={handleChange}
-            style={inputStyle}
-            onFocus={(e) => { e.target.style.borderColor = "var(--purple-500)"; e.target.style.boxShadow = "0 0 0 3px var(--purple-glow)"; }}
-            onBlur={(e) => { e.target.style.borderColor = "var(--border-default)"; e.target.style.boxShadow = "none"; }}
-          />
-        )}
-      </div>
-    </div>
-  );
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      background: "radial-gradient(ellipse at top, rgba(139,92,246,0.12) 0%, transparent 55%), var(--navy-950)",
-      display: "flex", alignItems: "center", justifyContent: "center", padding: "1.5rem",
-    }}>
-      <div style={{ width: "100%", maxWidth: 560 }}>
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 relative overflow-hidden">
+      {/* Background decorations */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        <div className="absolute top-20 right-20 w-96 h-96 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-blob"></div>
+        <div className="absolute -bottom-40 -left-20 w-96 h-96 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-blob animation-delay-2000"></div>
+      </div>
+
+      <div className="w-full max-w-xl relative z-10">
         {/* Header */}
-        <div style={{ textAlign: "center", marginBottom: "1.75rem" }}>
-          <h1 style={{
-            fontSize: "1.75rem", fontWeight: 800, letterSpacing: "-0.03em",
-            background: "linear-gradient(135deg, #f1f5f9, #a78bfa)",
-            WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-            marginBottom: 6,
-          }}>Create your account</h1>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem" }}>
-            Step {step + 1} of {STEPS.length} — {STEPS[step]}
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight mb-2">Create your account</h1>
+          <p className="text-slate-500 font-medium">
+            Step {step + 1} of {STEPS.length} — <span className="text-indigo-600">{STEPS[step]}</span>
           </p>
         </div>
 
         {/* Progress bar */}
-        <div style={{
-          height: 4, background: "var(--navy-800)", borderRadius: 4,
-          marginBottom: "1.75rem", overflow: "hidden",
-        }}>
-          <div style={{
-            height: "100%",
-            width: `${((step + 1) / STEPS.length) * 100}%`,
-            background: "linear-gradient(90deg, #8b5cf6, #06b6d4)",
-            borderRadius: 4, transition: "width 0.3s ease",
-          }} />
+        <div className="h-2 bg-slate-200 rounded-full mb-8 overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-indigo-500 to-cyan-500 rounded-full transition-all duration-300"
+            style={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
+          />
         </div>
 
         {/* No candidateId warning */}
         {!candidateId && (
-          <div style={{
-            background: "rgba(250,204,21,0.1)", border: "1px solid rgba(250,204,21,0.3)",
-            borderRadius: 10, padding: "0.75rem 1rem", marginBottom: "1rem",
-            color: "var(--yellow-400)", fontSize: "0.8125rem",
-          }}>
-            ⚠️ No candidate record found.{" "}
-            <button onClick={() => navigate("/candidate/resume-upload")} style={{
-              background: "none", border: "none", color: "var(--yellow-400)", fontWeight: 600,
-              cursor: "pointer", textDecoration: "underline",
-            }}>Go back</button>{" "}
-            and upload your resume or skip.
+          <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6 text-yellow-700 text-sm font-medium flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+            <p>
+              No candidate record found.{" "}
+              <button onClick={() => navigate("/candidate/resume-upload")} className="font-bold underline hover:text-yellow-800 transition-colors">
+                Go back
+              </button>{" "}
+              and upload your resume or skip.
+            </p>
           </div>
         )}
 
         {/* Card */}
-        <div style={{
-          background: "rgba(18,31,54,0.85)",
-          backdropFilter: "blur(16px)",
-          border: "1px solid rgba(255,255,255,0.08)",
-          borderRadius: 20, padding: "2rem",
-          boxShadow: "0 8px 40px rgba(0,0,0,0.5)",
-        }}>
+        <div className="bg-white rounded-3xl p-8 shadow-xl shadow-slate-200/50 border border-slate-100">
           <form onSubmit={step === STEPS.length - 1 ? submitForm : (e) => { e.preventDefault(); nextStep(); }}>
             {/* Error Message */}
             {error && (
-              <div style={{
-                background: "rgba(239,68,68,0.1)",
-                border: "1px solid rgba(239,68,68,0.3)",
-                borderRadius: 8, padding: "0.625rem 0.875rem",
-                color: "var(--red-400)", fontSize: "0.8125rem",
-                marginBottom: "1rem",
-                display: "flex",
-                alignItems: "center",
-              }}>
-                ⚠️ {error}
+              <div className="bg-red-50 border border-red-100 rounded-xl p-3 text-red-600 text-sm flex items-center gap-2 mb-6">
+                <AlertCircle size={16} className="shrink-0" />
+                <span className="font-medium">{error}</span>
               </div>
             )}
 
             {/* Step 0 — Personal Info */}
             {step === 0 && (
-              <>
-                <Field icon="👤" label="Full Name *" name="name" placeholder="Your full name" />
-                <Field icon="✉" label="Email *" name="email" type="email" placeholder="you@example.com" />
-                <Field icon="📱" label="Phone" name="phone" placeholder="+91 98765 43210" />
-                <Field icon="📍" label="Location" name="location" placeholder="City, State" />
-              </>
+              <div className="space-y-2 animate-in fade-in duration-300">
+                <Field icon={User} label="Full Name *" name="name" placeholder="Your full name" value={form.name} onChange={handleChange} />
+                <Field icon={Mail} label="Email *" name="email" type="email" placeholder="you@example.com" value={form.email} onChange={handleChange} />
+                <Field icon={Phone} label="Phone" name="phone" placeholder="+91 98765 43210" value={form.phone} onChange={handleChange} />
+                <Field icon={MapPin} label="Location" name="location" placeholder="City, State" value={form.location} onChange={handleChange} />
+              </div>
             )}
 
             {/* Step 1 — Skills & Preferences */}
             {step === 1 && (
-              <>
-                <div style={{ marginBottom: "1rem" }}>
-                  <label className="form-label">Experience Level *</label>
-                  <div style={{ position: "relative" }}>
-                    <span style={{
-                      position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)",
-                      color: "var(--text-placeholder)", pointerEvents: "none",
-                    }}>📈</span>
+              <div className="space-y-2 animate-in fade-in duration-300">
+                <div className="mb-4">
+                  <label className="block text-sm font-bold text-slate-700 mb-1.5">Experience Level *</label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                      <TrendingUp size={18} />
+                    </span>
                     <select
                       name="experienceLevel"
                       value={form.experienceLevel}
                       onChange={handleChange}
                       required
-                      style={{ ...inputStyle, appearance: "none" }}
-                      onFocus={(e) => { e.target.style.borderColor = "var(--purple-500)"; }}
-                      onBlur={(e) => { e.target.style.borderColor = "var(--border-default)"; }}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 pl-11 pr-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all appearance-none"
                     >
-                      <option value="" style={{ background: "#0d1526" }}>Select level</option>
-                      <option value="Fresher" style={{ background: "#0d1526" }}>Fresher</option>
-                      <option value="Intermediate" style={{ background: "#0d1526" }}>Intermediate</option>
-                      <option value="Advanced" style={{ background: "#0d1526" }}>Advanced</option>
+                      <option value="">Select level</option>
+                      <option value="Fresher">Fresher</option>
+                      <option value="Intermediate">Intermediate</option>
+                      <option value="Advanced">Advanced</option>
                     </select>
                   </div>
                 </div>
-                <Field icon="⚡" label="Technical Skills (comma separated)" name="technicalSkills" placeholder="React, Node.js, Python…" />
-                <Field icon="💬" label="Soft Skills (comma separated)" name="softSkills" placeholder="Communication, Leadership…" />
-                <Field icon="🎯" label="Preferred Domains (comma separated)" name="domains" placeholder="AI, Web, Cybersecurity…" />
-                <Field icon="🏢" label="Internship Type (comma separated)" name="internshipType" placeholder="Remote, Onsite, Hybrid" />
-              </>
+                <Field icon={Cpu} label="Technical Skills (comma separated)" name="technicalSkills" placeholder="React, Node.js, Python…" value={form.technicalSkills} onChange={handleChange} />
+                <Field icon={MessageCircle} label="Soft Skills (comma separated)" name="softSkills" placeholder="Communication, Leadership…" value={form.softSkills} onChange={handleChange} />
+                <Field icon={Target} label="Preferred Domains (comma separated)" name="domains" placeholder="AI, Web, Cybersecurity…" value={form.domains} onChange={handleChange} />
+                <Field icon={Briefcase} label="Internship Type (comma separated)" name="internshipType" placeholder="Remote, Onsite, Hybrid" value={form.internshipType} onChange={handleChange} />
+              </div>
             )}
 
             {/* Step 2 — Password */}
             {step === 2 && (
-              <>
-                <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", marginBottom: "1.25rem" }}>
+              <div className="space-y-4 animate-in fade-in duration-300">
+                <p className="text-slate-500 text-sm font-medium mb-4">
                   Set a strong password to secure your account.
                 </p>
-                <div style={{ marginBottom: "1rem" }}>
-                  <label className="form-label">Password *</label>
-                  <div style={{ position: "relative" }}>
-                    <span style={{
-                      position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)",
-                      color: "var(--text-placeholder)", pointerEvents: "none",
-                    }}>🔒</span>
+                
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-1.5">Password *</label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                      <Lock size={18} />
+                    </span>
                     <input
                       type={showPassword ? "text" : "password"}
                       name="password"
@@ -251,21 +212,24 @@ const CandidateRegister = () => {
                       onChange={handleChange}
                       required
                       minLength={6}
-                      style={{ ...inputStyle, paddingRight: "3rem" }}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 pl-11 pr-12 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                     />
-                    <button type="button" onClick={() => setShowPassword(!showPassword)} style={{
-                      position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)",
-                      background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)",
-                    }}>{showPassword ? "🙈" : "👁"}</button>
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
                   </div>
                 </div>
-                <div style={{ marginBottom: "1rem" }}>
-                  <label className="form-label">Confirm Password *</label>
-                  <div style={{ position: "relative" }}>
-                    <span style={{
-                      position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)",
-                      color: "var(--text-placeholder)", pointerEvents: "none",
-                    }}>🔒</span>
+
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-1.5">Confirm Password *</label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                      <Lock size={18} />
+                    </span>
                     <input
                       type={showConfirm ? "text" : "password"}
                       name="passwordConfirm"
@@ -273,50 +237,58 @@ const CandidateRegister = () => {
                       value={form.passwordConfirm}
                       onChange={handleChange}
                       required
-                      style={{ ...inputStyle, paddingRight: "3rem" }}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 pl-11 pr-12 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                     />
-                    <button type="button" onClick={() => setShowConfirm(!showConfirm)} style={{
-                      position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)",
-                      background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)",
-                    }}>{showConfirm ? "🙈" : "👁"}</button>
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirm(!showConfirm)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                    >
+                      {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
                   </div>
                 </div>
+
                 {passwordError && (
-                  <p className="form-error" style={{ marginBottom: "0.75rem" }}>⚠️ {passwordError}</p>
+                  <p className="text-red-500 text-sm font-bold flex items-center gap-1.5">
+                    <AlertCircle size={16} /> {passwordError}
+                  </p>
                 )}
-              </>
+              </div>
             )}
 
             {/* Navigation */}
-            <div style={{ display: "flex", gap: "0.75rem", marginTop: "1.5rem" }}>
+            <div className="flex gap-4 mt-8 pt-6 border-t border-slate-100">
               {step > 0 && (
-                <button type="button" onClick={prevStep} className="btn btn-ghost" style={{ flex: 1 }}>
+                <button
+                  type="button"
+                  onClick={prevStep}
+                  className="flex-1 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold rounded-xl py-3.5 transition-colors"
+                >
                   ← Back
                 </button>
               )}
               <button
                 type="submit"
                 disabled={loading || !candidateId}
-                className="btn btn-primary"
-                style={{ flex: 2 }}
+                className="flex-[2] bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl py-3.5 transition-colors shadow-lg shadow-indigo-200 flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <>
-                    <span className="spin" style={{
-                      width: 14, height: 14, border: "2px solid rgba(255,255,255,0.3)",
-                      borderTopColor: "#fff", borderRadius: "50%", display: "inline-block",
-                    }} />
+                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     Creating account...
                   </>
-                ) : step === STEPS.length - 1 ? "Complete Registration ✓" : "Continue →"}
+                ) : (
+                  step === STEPS.length - 1 ? "Complete Registration ✓" : "Continue →"
+                )}
               </button>
             </div>
           </form>
         </div>
 
-        <p style={{ textAlign: "center", marginTop: "1.25rem", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
+        <p className="text-center mt-8 text-sm font-medium text-slate-500">
           Already have an account?{" "}
-          <a href="/" style={{ color: "var(--purple-400)", fontWeight: 500 }}>Sign in</a>
+          <a href="/login" className="text-indigo-600 font-bold hover:underline">Sign in</a>
         </p>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import { FileText, UploadCloud, Zap, Bot, TrendingUp, ShieldCheck, CheckCircle } from "lucide-react";
 
 const ResumeUpload = () => {
   const navigate = useNavigate();
@@ -40,47 +41,29 @@ const ResumeUpload = () => {
   };
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      background: "radial-gradient(ellipse at top, rgba(139,92,246,0.15) 0%, transparent 60%), var(--navy-950)",
-      padding: "1.5rem",
-    }}>
-      <div style={{ width: "100%", maxWidth: 480, position: "relative", zIndex: 1 }}>
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 relative overflow-hidden">
+      {/* Background decorations */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        <div className="absolute top-20 left-20 w-96 h-96 bg-indigo-100 rounded-full mix-blend-multiply filter blur-3xl opacity-60"></div>
+        <div className="absolute -bottom-40 right-20 w-96 h-96 bg-cyan-100 rounded-full mix-blend-multiply filter blur-3xl opacity-60"></div>
+      </div>
+
+      <div className="w-full max-w-xl relative z-10">
         {/* Header */}
-        <div style={{ textAlign: "center", marginBottom: "2rem" }}>
-          <div style={{
-            display: "inline-flex", alignItems: "center", justifyContent: "center",
-            width: 64, height: 64, borderRadius: 18,
-            background: "linear-gradient(135deg, rgba(139,92,246,0.2), rgba(6,182,212,0.2))",
-            border: "1px solid rgba(139,92,246,0.3)",
-            marginBottom: "1rem",
-            fontSize: "1.75rem",
-          }}>📄</div>
-          <h1 style={{
-            fontSize: "1.75rem", fontWeight: 800, letterSpacing: "-0.03em",
-            background: "linear-gradient(135deg, #f1f5f9, #a78bfa)",
-            WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-            marginBottom: 8,
-          }}>
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-500 to-cyan-500 mb-4 shadow-lg shadow-indigo-200 text-white">
+            <FileText className="w-8 h-8" />
+          </div>
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
             Upload Your Resume
           </h1>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.9375rem" }}>
+          <p className="text-slate-500 font-medium">
             Our AI will parse your resume and pre-fill your profile automatically.
           </p>
         </div>
 
         {/* Card */}
-        <div style={{
-          background: "rgba(18,31,54,0.8)",
-          backdropFilter: "blur(16px)",
-          border: "1px solid rgba(255,255,255,0.08)",
-          borderRadius: 20,
-          padding: "2rem",
-          boxShadow: "0 8px 40px rgba(0,0,0,0.5)",
-        }}>
+        <div className="bg-white rounded-3xl p-8 shadow-xl shadow-slate-200/50 border border-slate-100">
 
           {/* Drop Zone */}
           <div
@@ -88,48 +71,41 @@ const ResumeUpload = () => {
             onDragLeave={() => setDragging(false)}
             onDrop={handleDrop}
             onClick={() => document.getElementById("resumeInput").click()}
-            style={{
-              border: `2px dashed ${dragging || file ? "var(--purple-500)" : "var(--border-default)"}`,
-              borderRadius: 14,
-              padding: "2.5rem 1.5rem",
-              textAlign: "center",
-              cursor: "pointer",
-              background: dragging
-                ? "rgba(139,92,246,0.08)"
-                : file
-                ? "rgba(139,92,246,0.05)"
-                : "var(--navy-900)",
-              transition: "all 0.2s ease",
-              marginBottom: "1.5rem",
-            }}
+            className={`border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-all duration-200 mb-6 flex flex-col items-center justify-center min-h-[220px] ${
+              dragging 
+                ? "border-indigo-400 bg-indigo-50" 
+                : file 
+                  ? "border-indigo-200 bg-slate-50 hover:bg-indigo-50/50" 
+                  : "border-slate-200 bg-slate-50 hover:bg-slate-100"
+            }`}
           >
             <input
               id="resumeInput"
               type="file"
               accept=".pdf,.doc,.docx"
-              style={{ display: "none" }}
+              className="hidden"
               onChange={(e) => setFile(e.target.files[0])}
             />
             {file ? (
               <>
-                <div style={{ fontSize: "2rem", marginBottom: 8 }}>✅</div>
-                <p style={{ fontWeight: 600, color: "var(--purple-300)", marginBottom: 4 }}>
+                <CheckCircle className="w-12 h-12 text-emerald-500 mb-3" />
+                <p className="font-bold text-indigo-700 mb-1 text-lg">
                   {file.name}
                 </p>
-                <p style={{ fontSize: "0.8125rem", color: "var(--text-muted)" }}>
-                  {(file.size / 1024).toFixed(0)} KB · Click to change
+                <p className="text-sm font-medium text-slate-500">
+                  {(file.size / 1024).toFixed(0)} KB • Click to change
                 </p>
               </>
             ) : (
               <>
-                <div style={{ fontSize: "2.5rem", marginBottom: 12, opacity: 0.6 }}>☁️</div>
-                <p style={{ fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
+                <UploadCloud className="w-12 h-12 text-slate-400 mb-4" />
+                <p className="font-bold text-slate-700 mb-1 text-lg">
                   Drag & drop your resume here
                 </p>
-                <p style={{ fontSize: "0.8125rem", color: "var(--text-muted)" }}>
-                  or <span style={{ color: "var(--purple-400)", fontWeight: 600 }}>browse files</span>
+                <p className="text-sm text-slate-500 font-medium mb-3">
+                  or <span className="text-indigo-600 font-bold">browse files</span>
                 </p>
-                <p style={{ fontSize: "0.75rem", color: "var(--text-placeholder)", marginTop: 8 }}>
+                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                   Supports PDF, DOC, DOCX
                 </p>
               </>
@@ -137,23 +113,18 @@ const ResumeUpload = () => {
           </div>
 
           {/* Features */}
-          <div style={{
-            display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.75rem",
-            marginBottom: "1.5rem",
-          }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
             {[
-              { icon: "⚡", label: "Auto-fills your profile" },
-              { icon: "🤖", label: "AI skills extraction" },
-              { icon: "📊", label: "Profile score boost" },
-              { icon: "🔒", label: "Secure & private" },
-            ].map(({ icon, label }) => (
-              <div key={label} style={{
-                display: "flex", alignItems: "center", gap: 8,
-                background: "var(--navy-900)", borderRadius: 8, padding: "0.5rem 0.75rem",
-                border: "1px solid var(--border-default)",
-                fontSize: "0.8125rem", color: "var(--text-muted)",
-              }}>
-                <span>{icon}</span> {label}
+              { icon: Zap, label: "Auto-fills your profile", color: "text-amber-500", bg: "bg-amber-50" },
+              { icon: Bot, label: "AI skills extraction", color: "text-indigo-500", bg: "bg-indigo-50" },
+              { icon: TrendingUp, label: "Profile score boost", color: "text-emerald-500", bg: "bg-emerald-50" },
+              { icon: ShieldCheck, label: "Secure & private", color: "text-cyan-500", bg: "bg-cyan-50" },
+            ].map(({ icon: Icon, label, color, bg }) => (
+              <div key={label} className="flex items-center gap-3 bg-slate-50 border border-slate-100 rounded-xl p-3">
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${bg} ${color}`}>
+                  <Icon size={16} />
+                </div>
+                <span className="text-sm font-bold text-slate-700">{label}</span>
               </div>
             ))}
           </div>
@@ -162,40 +133,35 @@ const ResumeUpload = () => {
           <button
             onClick={uploadResume}
             disabled={!file || loading}
-            className="btn btn-primary btn-lg"
-            style={{ width: "100%", marginBottom: "0.875rem" }}
+            className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold rounded-xl py-4 transition-colors shadow-lg shadow-indigo-200 mb-4 flex items-center justify-center gap-2 text-lg"
           >
             {loading ? (
               <>
-                <span className="spin" style={{
-                  width: 16, height: 16, border: "2px solid rgba(255,255,255,0.3)",
-                  borderTopColor: "#fff", borderRadius: "50%", display: "inline-block",
-                }} />
+                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 Analyzing resume...
               </>
             ) : "Upload & Continue"}
           </button>
 
           {/* Divider */}
-          <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "0.875rem" }}>
-            <div style={{ flex: 1, height: 1, background: "var(--border-default)" }} />
-            <span style={{ fontSize: "0.75rem", color: "var(--text-placeholder)" }}>or</span>
-            <div style={{ flex: 1, height: 1, background: "var(--border-default)" }} />
+          <div className="flex items-center gap-4 mb-4">
+            <div className="flex-1 h-px bg-slate-200" />
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">or</span>
+            <div className="flex-1 h-px bg-slate-200" />
           </div>
 
           {/* Skip button */}
           <button
             onClick={skipResume}
-            className="btn btn-ghost"
-            style={{ width: "100%" }}
+            className="w-full bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold py-3.5 rounded-xl transition-colors"
           >
             Skip for now — fill profile manually
           </button>
         </div>
 
-        <p style={{ textAlign: "center", marginTop: "1.25rem", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
+        <p className="text-center mt-8 text-sm font-medium text-slate-500">
           Already have an account?{" "}
-          <a href="/" style={{ color: "var(--purple-400)", fontWeight: 500 }}>Sign in</a>
+          <Link to="/login" className="text-indigo-600 font-bold hover:underline">Sign in</Link>
         </p>
       </div>
     </div>

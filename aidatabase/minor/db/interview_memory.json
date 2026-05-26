@@ -50,5 +50,82 @@
       "technical_depth": "adequate",
       "is_followup": true
     }
+  ],
+  "71e8bcaa-0320-4cd2-9d31-333610584b68": [
+    {
+      "question": "How would you implement error handling for user input in the password generator app to ensure valid criteria are set?",
+      "answer": "i donot know",
+      "score": 0,
+      "weakness": "The candidate did not provide any answer, indicating a lack of understanding of error handling in the context of user input for the password generator app.",
+      "strengths": [],
+      "verdict": "Beginner",
+      "technical_depth": "surface"
+    }
+  ],
+  "83f28072-ecfb-43fe-93d5-b0b63d8284cf": [
+    {
+      "question": "How would you implement error handling for user input in the password generator, especially for invalid criteria like negative length?",
+      "answer": "For a password generator, error handling should validate all user inputs **before generating the password**.\nFor invalid inputs like a negative password length, empty selections, or non-numeric values, you should:\n\n* Detect the invalid input\n* Stop execution safely\n* Show a clear error message to the user\n* Ask for valid input again (if interactive)\n\nHere\u2019s a clean example in C++:\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int length;\n\n    cout << \"Enter password length: \";\n    cin >> length;\n\n    // Error handling for invalid input\n    if (cin.fail()) {\n        cout << \"Error: Please enter a valid number.\" << endl;\n        return 1;\n    }\n\n    // Check for negative or zero length\n    if (length <= 0) {\n        cout << \"Error: Password length must be greater than 0.\" << endl;\n        return 1;\n    }\n\n    cout << \"Valid length entered: \" << length << endl;\n\n    // Continue password generation logic here\n\n    return 0;\n}\n```\n\n### What This Handles\n\n#### 1. Non-numeric Input\n\nExample:\n\n```text\nEnter password length: abc\n```\n\nHandled using:\n\n```cpp\ncin.fail()\n```\n\n---\n\n#### 2. Negative Length\n\nExample:\n\n```text\nEnter password length: -5\n```\n\nHandled using:\n\n```cpp\nif (length <= 0)\n```\n\n---\n\n#### 3. Zero Length\n\nExample:\n\n```text\nEnter password length: 0\n```\n\nAlso invalid because a password cannot have zero characters.\n\n---\n\nYou can improve it further using a loop so the program keeps asking until the input is correct:\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int length;\n\n    while (true) {\n        cout << \"Enter password length: \";\n        cin >> length;\n\n        if (cin.fail()) {\n            cin.clear();\n            cin.ignore(1000, '\\n');\n            cout << \"Invalid input. Please enter a number.\\n\";\n            continue;\n        }\n\n        if (length <= 0) {\n            cout << \"Length must be positive.\\n\";\n            continue;\n        }\n\n        break;\n    }\n\n    cout << \"Password length accepted: \" << length << endl;\n\n    return 0;\n}\n```\n\nThis approach is better for real applications because it prevents the program from terminating immediately after an invalid input.",
+      "score": 7,
+      "weakness": "The candidate provided a C++ example instead of a JavaScript/React context, which is not applicable to the passwordgen project that uses React and Vite.",
+      "strengths": [
+        "The candidate correctly identifies the need for input validation before generating a password, which aligns with the project's requirement for secure password generation."
+      ],
+      "verdict": "Intermediate",
+      "technical_depth": "adequate"
+    }
+  ],
+  "cbb7f3b3-c368-4e6a-b3a0-38d5da48d9a7": [
+    {
+      "question": "Can you explain how you would manage the state for user-defined password criteria in the passwordgen app using React hooks?",
+      "answer": "Yes. In a React password generator app, I would manage the user-defined password criteria using React Hooks like `useState`.\n\nThe password criteria usually include:\n\n* Password length\n* Include uppercase letters\n* Include lowercase letters\n* Include numbers\n* Include symbols\n\nEach of these values changes dynamically based on user interaction, so storing them in state is the best approach.\n\n---\n\n# Basic State Management Using `useState`\n\n```jsx\nimport React, { useState } from \"react\";\n\nfunction PasswordGenerator() {\n\n  const [length, setLength] = useState(12);\n\n  const [includeUppercase, setIncludeUppercase] = useState(true);\n\n  const [includeLowercase, setIncludeLowercase] = useState(true);\n\n  const [includeNumbers, setIncludeNumbers] = useState(true);\n\n  const [includeSymbols, setIncludeSymbols] = useState(false);\n\n  return (\n    <div>\n      <h2>Password Generator</h2>\n\n      {/* Password Length */}\n      <input\n        type=\"number\"\n        value={length}\n        onChange={(e) => setLength(Number(e.target.value))}\n      />\n\n      {/* Uppercase */}\n      <label>\n        <input\n          type=\"checkbox\"\n          checked={includeUppercase}\n          onChange={() =>\n            setIncludeUppercase(!includeUppercase)\n          }\n        />\n        Uppercase\n      </label>\n\n      {/* Lowercase */}\n      <label>\n        <input\n          type=\"checkbox\"\n          checked={includeLowercase}\n          onChange={() =>\n            setIncludeLowercase(!includeLowercase)\n          }\n        />\n        Lowercase\n      </label>\n\n      {/* Numbers */}\n      <label>\n        <input\n          type=\"checkbox\"\n          checked={includeNumbers}\n          onChange={() =>\n            setIncludeNumbers(!includeNumbers)\n          }\n        />\n        Numbers\n      </label>\n\n      {/* Symbols */}\n      <label>\n        <input\n          type=\"checkbox\"\n          checked={includeSymbols}\n          onChange={() =>\n            setIncludeSymbols(!includeSymbols)\n          }\n        />\n        Symbols\n      </label>\n    </div>\n  );\n}\n\nexport default PasswordGenerator;\n```\n\n---\n\n# How This Works\n\n## `useState`\n\nReact\u2019s `useState` hook stores dynamic values inside the component.\n\nExample:\n\n```jsx\nconst [length, setLength] = useState(12);\n```\n\n* `length` \u2192 current password length\n* `setLength()` \u2192 updates the value\n* `12` \u2192 default state\n\n---\n\n# Why Hooks Are Useful Here\n\nHooks help because:\n\n* UI updates automatically when criteria change\n* State remains synchronized with form inputs\n* Password can regenerate instantly whenever criteria change\n\n---\n\n# Password Generation Logic\n\nYou can generate the password using the current state values:\n\n```jsx\nconst generatePassword = () => {\n\n  let characters = \"\";\n\n  if (includeUppercase)\n    characters += \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\";\n\n  if (includeLowercase)\n    characters += \"abcdefghijklmnopqrstuvwxyz\";\n\n  if (includeNumbers)\n    characters += \"0123456789\";\n\n  if (includeSymbols)\n    characters += \"!@#$%^&*()\";\n\n  let password = \"\";\n\n  for (let i = 0; i < length; i++) {\n    const randomIndex =\n      Math.floor(Math.random() * characters.length);\n\n    password += characters[randomIndex];\n  }\n\n  return password;\n};\n```\n\n---\n\n# Validation Handling\n\nI would also add validation logic using state.\n\nExample:\n\n* Prevent negative length\n* Ensure at least one option is selected\n\n```jsx\nif (length <= 0) {\n  alert(\"Password length must be greater than 0\");\n  return;\n}\n\nif (\n  !includeUppercase &&\n  !includeLowercase &&\n  !includeNumbers &&\n  !includeSymbols\n) {\n  alert(\"Select at least one criteria\");\n  return;\n}\n```\n\n---\n\n# Better Scalable Approach\n\nInstead of multiple states, I could also store everything inside one object:\n\n```jsx\nconst [criteria, setCriteria] = useState({\n  length: 12,\n  uppercase: true,\n  lowercase: true,\n  numbers: true,\n  symbols: false\n});\n```\n\nThis approach is better for large applications because:\n\n* Cleaner code\n* Easier state updates\n* Better scalability\n\nExample update:\n\n```jsx\nsetCriteria({\n  ...criteria,\n  uppercase: !criteria.uppercase\n});\n```\n\n---\n\n# Interview-Style Explanation\n\nYou can say this confidently:\n\n> \u201cI would use React\u2019s `useState` hook to manage dynamic password criteria such as length, uppercase letters, numbers, and symbols. Each form input would be connected to component state, allowing real-time UI updates and password regeneration. For scalability, I could also store all criteria in a single state object and update fields using spread operators.\u201d",
+      "score": 7,
+      "weakness": "The candidate did not address the lack of comprehensive error handling in the application, which is a noted area for improvement in the project.",
+      "strengths": [
+        "The candidate effectively uses `useState` to manage multiple pieces of state for user-defined password criteria, which aligns with the repository's use of React hooks for state management."
+      ],
+      "verdict": "Intermediate",
+      "technical_depth": "adequate"
+    },
+    {
+      "question": "[Follow-up] How would you implement validation to ensure that the password length is within a reasonable range, and how would you handle the scenario where no character types are selected by the user?",
+      "answer": "",
+      "score": 0,
+      "weakness": "Empty answer provided.",
+      "verdict": "Beginner",
+      "technical_depth": "surface",
+      "is_followup": true
+    },
+    {
+      "question": "Can you describe how you would test the password generation logic to ensure it meets user-defined criteria, including edge cases?",
+      "answer": "I would test the password generation logic by checking whether the generated password satisfies all selected criteria such as correct length, uppercase letters, lowercase letters, numbers, and symbols.\n\nFor edge cases, I would test:\n\n* Negative or zero length\n* Very large password lengths\n* No criteria selected\n* Only one criteria selected (e.g., only numbers)\n* Special characters handling\n\nI would use unit testing tools like Jest to automate these tests and verify that every generated password matches the expected rules consistently.",
+      "score": 7,
+      "weakness": "The candidate did not address the lack of comprehensive error handling in the password generation logic, which is a noted area for improvement in the project.",
+      "strengths": [
+        "The candidate identified specific criteria for testing the password generation logic, such as length and character types, which are relevant to the passwordgen project."
+      ],
+      "verdict": "Intermediate",
+      "technical_depth": "adequate"
+    },
+    {
+      "question": "[Follow-up] How would you implement error handling in the password generation logic to manage invalid inputs, such as negative lengths or unsupported character types, and how would you ensure that the user receives clear feedback in the UI when such errors occur?",
+      "answer": "",
+      "score": 0,
+      "weakness": "Empty answer provided.",
+      "verdict": "Beginner",
+      "technical_depth": "surface",
+      "is_followup": true
+    },
+    {
+      "question": "Can you describe how you would structure unit tests for edge cases in the password generation function, such as minimum and maximum length constraints?",
+      "answer": "I would structure unit tests by testing both valid and invalid boundary values for the password length.\n\nExample edge case tests:\n\n* Minimum valid length (e.g., 1 or 8 characters)\n* Maximum allowed length (e.g., 128 characters)\n* Length below minimum (0 or negative values)\n* Length above maximum\n* Empty criteria selection\n* Only one character type selected\n\nUsing Jest, I would write separate test cases for each condition to verify:\n\n* Correct password length\n* Proper error handling\n* Inclusion of selected character types\n* No unexpected crashes or empty outputs\n\nThis ensures the password generator behaves correctly under all boundary conditions.",
+      "score": 7,
+      "weakness": "The candidate did not address how to implement error handling in the password generation function, which is a noted area for improvement in the project.",
+      "strengths": [
+        "The candidate identified specific edge cases for testing the password length, such as minimum and maximum length constraints, which are relevant to the password generation function."
+      ],
+      "verdict": "Intermediate",
+      "technical_depth": "adequate"
+    }
   ]
 }

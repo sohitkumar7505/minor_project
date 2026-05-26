@@ -3,11 +3,13 @@ import "./index.css";
 import { ThemeProvider } from "./context/ThemeContext";
 
 import Login from "./pages/login_signup";
+import LandingPage from "./pages/LandingPage";
 import InterviewPage from "./pages/interviewpage";
 import AIInterviewPage from "./pages/aiinterviewpage";
 import LiveInterviewRoom from "./pages/liveinterviewroom";
 import CandidateRoom from "./pages/candidate/CandidateRoom";
 import CandidateJoin from "./pages/candidate/CandidateJoin";
+import CandidateLivePage from "./pages/CandidateLivePage";
 import InterviewerDashboard from "./pages/interviewer/InterviewerDashboard";
 // candidate
 import ResumeUpload from "./pages/candidate/resumeupload";
@@ -31,7 +33,8 @@ function App() {
     <ThemeProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Login />} />
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<Login />} />
           <Route path="/interview" element={<InterviewPage />} />
           <Route path="/ai-interview" element={<AIInterviewPage />} />
           <Route path="/interview/join/:secureToken" element={<CandidateJoin />} />
@@ -39,6 +42,8 @@ function App() {
           <Route path="/interview/room/:roomId" element={<LiveInterviewRoom />} />
           <Route path="/interview/candidate/:roomId" element={<CandidateRoom />} />
           <Route path="/interview/interviewer/:roomId" element={<InterviewerDashboard />} />
+          {/* Candidate live interview screen (share link) */}
+          <Route path="/live/:token" element={<CandidateLivePage />} />
           {/* candidate */}
           <Route path="/candidate/resume-upload" element={<ResumeUpload />} />
           <Route path="/candidate/register" element={<CandidateRegister />} />

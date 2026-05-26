@@ -1,6 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
+import { Building2, Mail, Globe, MapPin, Factory, Lock, Eye, EyeOff, AlertCircle } from "lucide-react";
 
 const CompanyRegister = () => {
   const navigate = useNavigate();
@@ -36,166 +37,129 @@ const CompanyRegister = () => {
     }
   };
 
-  const inputStyle = {
-    width: "100%",
-    background: "var(--navy-900)",
-    border: "1px solid var(--border-default)",
-    borderRadius: 10,
-    color: "var(--text-primary)",
-    padding: "0.625rem 0.875rem 0.625rem 2.5rem",
-    fontSize: "0.875rem",
-    fontFamily: "inherit",
-    outline: "none",
-    transition: "border-color 0.15s, box-shadow 0.15s",
-  };
-
   const fields = [
-    { icon: "🏢", name: "companyName", label: "Company Name *", type: "text", placeholder: "Acme Corp", required: true },
-    { icon: "✉", name: "email", label: "Company Email *", type: "email", placeholder: "hr@company.com", required: true },
-    { icon: "🌐", name: "website", label: "Website", type: "text", placeholder: "https://yourcompany.com" },
-    { icon: "📍", name: "location", label: "Location", type: "text", placeholder: "Bengaluru, India" },
-    { icon: "🏭", name: "industry", label: "Industry", type: "text", placeholder: "Technology, Finance, Healthcare…" },
+    { icon: Building2, name: "companyName", label: "Company Name *", type: "text", placeholder: "Acme Corp", required: true },
+    { icon: Mail, name: "email", label: "Company Email *", type: "email", placeholder: "hr@company.com", required: true },
+    { icon: Globe, name: "website", label: "Website", type: "text", placeholder: "https://yourcompany.com" },
+    { icon: MapPin, name: "location", label: "Location", type: "text", placeholder: "Bengaluru, India" },
+    { icon: Factory, name: "industry", label: "Industry", type: "text", placeholder: "Technology, Finance, Healthcare…" },
   ];
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      display: "flex", alignItems: "center", justifyContent: "center",
-      background: "radial-gradient(ellipse at top right, rgba(6,182,212,0.12) 0%, transparent 55%), radial-gradient(ellipse at bottom left, rgba(139,92,246,0.12) 0%, transparent 55%), var(--navy-950)",
-      padding: "1.5rem",
-    }}>
-      <div style={{ width: "100%", maxWidth: 520 }}>
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 relative overflow-hidden">
+      {/* Background decorations */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        <div className="absolute top-20 left-20 w-96 h-96 bg-cyan-200 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-blob"></div>
+        <div className="absolute -bottom-40 right-20 w-96 h-96 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-blob animation-delay-2000"></div>
+      </div>
+
+      <div className="w-full max-w-xl relative z-10">
         {/* Header */}
-        <div style={{ textAlign: "center", marginBottom: "1.75rem" }}>
-          <div style={{
-            display: "inline-flex", alignItems: "center", justifyContent: "center",
-            width: 56, height: 56, borderRadius: 16, fontSize: "1.5rem",
-            background: "linear-gradient(135deg, rgba(6,182,212,0.2), rgba(139,92,246,0.2))",
-            border: "1px solid rgba(6,182,212,0.3)", marginBottom: "0.875rem",
-          }}>🏢</div>
-          <h1 style={{
-            fontSize: "1.75rem", fontWeight: 800, letterSpacing: "-0.03em",
-            background: "linear-gradient(135deg, #f1f5f9, #67e8f9)",
-            WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", marginBottom: 6,
-          }}>Register your company</h1>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem" }}>
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 mb-4 shadow-lg shadow-cyan-200 text-white">
+            <Building2 className="w-7 h-7" />
+          </div>
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight mb-2">Register your company</h1>
+          <p className="text-slate-500 font-medium">
             Start hiring top AI-vetted talent today
           </p>
         </div>
 
         {/* Card */}
-        <div style={{
-          background: "rgba(18,31,54,0.85)",
-          backdropFilter: "blur(16px)",
-          border: "1px solid rgba(255,255,255,0.08)",
-          borderRadius: 20, padding: "2rem",
-          boxShadow: "0 8px 40px rgba(0,0,0,0.5)",
-        }}>
-          <form onSubmit={handleSubmit}>
-            {fields.map(({ icon, name, label, type, placeholder, required }) => (
-              <div key={name} style={{ marginBottom: "1rem" }}>
-                <label className="form-label">{label}</label>
-                <div style={{ position: "relative" }}>
-                  <span style={{
-                    position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)",
-                    color: "var(--text-placeholder)", pointerEvents: "none", fontSize: "0.9rem",
-                  }}>{icon}</span>
+        <div className="bg-white rounded-3xl p-8 shadow-xl shadow-slate-200/50 border border-slate-100">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            
+            {fields.map(({ icon: Icon, name, label, type, placeholder, required }) => (
+              <div key={name}>
+                <label className="block text-sm font-bold text-slate-700 mb-1.5">{label}</label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                    <Icon size={18} />
+                  </span>
                   <input
                     type={type}
                     name={name}
                     placeholder={placeholder}
                     required={required}
                     onChange={handleChange}
-                    style={inputStyle}
-                    onFocus={(e) => { e.target.style.borderColor = "var(--purple-500)"; e.target.style.boxShadow = "0 0 0 3px var(--purple-glow)"; }}
-                    onBlur={(e) => { e.target.style.borderColor = "var(--border-default)"; e.target.style.boxShadow = "none"; }}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 pl-11 pr-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all"
                   />
                 </div>
               </div>
             ))}
 
             {/* Description textarea */}
-            <div style={{ marginBottom: "1rem" }}>
-              <label className="form-label">Company Description</label>
+            <div>
+              <label className="block text-sm font-bold text-slate-700 mb-1.5">Company Description</label>
               <textarea
                 name="description"
                 placeholder="Tell candidates about your company culture, mission, and what makes you unique…"
                 rows={3}
                 onChange={handleChange}
-                style={{
-                  ...inputStyle,
-                  paddingLeft: "0.875rem",
-                  resize: "vertical",
-                  minHeight: 80,
-                }}
-                onFocus={(e) => { e.target.style.borderColor = "var(--purple-500)"; e.target.style.boxShadow = "0 0 0 3px var(--purple-glow)"; }}
-                onBlur={(e) => { e.target.style.borderColor = "var(--border-default)"; e.target.style.boxShadow = "none"; }}
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all resize-y min-h-[80px]"
               />
             </div>
 
             {/* Password */}
-            <div style={{ marginBottom: "1.25rem" }}>
-              <label className="form-label">Password *</label>
-              <div style={{ position: "relative" }}>
-                <span style={{
-                  position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)",
-                  color: "var(--text-placeholder)", pointerEvents: "none",
-                }}>🔒</span>
+            <div>
+              <label className="block text-sm font-bold text-slate-700 mb-1.5">Password *</label>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                  <Lock size={18} />
+                </span>
                 <input
                   type={showPassword ? "text" : "password"}
                   name="password"
                   placeholder="Create a strong password"
                   required
                   onChange={handleChange}
-                  style={{ ...inputStyle, paddingRight: "3rem" }}
-                  onFocus={(e) => { e.target.style.borderColor = "var(--purple-500)"; e.target.style.boxShadow = "0 0 0 3px var(--purple-glow)"; }}
-                  onBlur={(e) => { e.target.style.borderColor = "var(--border-default)"; e.target.style.boxShadow = "none"; }}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 pl-11 pr-12 text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all"
                 />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} style={{
-                  position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)",
-                  background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)",
-                }}>{showPassword ? "🙈" : "👁"}</button>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
               </div>
             </div>
 
             {/* Feedback */}
             {error && (
-              <div style={{
-                background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)",
-                borderRadius: 8, padding: "0.625rem 0.875rem",
-                color: "var(--red-400)", fontSize: "0.8125rem", marginBottom: "1rem",
-              }}>⚠️ {error}</div>
+              <div className="bg-red-50 border border-red-100 rounded-xl p-3 text-red-600 text-sm flex items-center gap-2 mt-2">
+                <AlertCircle size={16} className="shrink-0" />
+                <span className="font-medium">{error}</span>
+              </div>
             )}
             {success && (
-              <div style={{
-                background: "rgba(74,222,128,0.1)", border: "1px solid rgba(74,222,128,0.3)",
-                borderRadius: 8, padding: "0.625rem 0.875rem",
-                color: "var(--green-400)", fontSize: "0.8125rem", marginBottom: "1rem",
-              }}>✅ {success}</div>
+              <div className="bg-green-50 border border-green-100 rounded-xl p-3 text-green-600 text-sm font-medium mt-2">
+                ✅ {success}
+              </div>
             )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn btn-primary btn-lg"
-              style={{ width: "100%" }}
-            >
-              {loading ? (
-                <>
-                  <span className="spin" style={{
-                    width: 16, height: 16, border: "2px solid rgba(255,255,255,0.3)",
-                    borderTopColor: "#fff", borderRadius: "50%", display: "inline-block",
-                  }} />
-                  Registering...
-                </>
-              ) : "Create Company Account"}
-            </button>
+            <div className="pt-4">
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded-xl py-3.5 transition-colors shadow-lg shadow-cyan-200 flex items-center justify-center gap-2"
+              >
+                {loading ? (
+                  <>
+                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Registering...
+                  </>
+                ) : (
+                  "Create Company Account"
+                )}
+              </button>
+            </div>
           </form>
         </div>
 
-        <p style={{ textAlign: "center", marginTop: "1.25rem", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
+        <p className="text-center mt-8 text-sm font-medium text-slate-500">
           Already registered?{" "}
-          <Link to="/" style={{ color: "var(--cyan-400)", fontWeight: 500 }}>Sign in</Link>
+          <Link to="/login" className="text-cyan-600 font-bold hover:underline">Sign in</Link>
         </p>
       </div>
     </div>

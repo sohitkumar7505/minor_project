@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import CandidateNavbar from "../../components/candidate/navbar";
+import AppLayout from "../../components/layout/AppLayout";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { 
   TrendingUp, 
@@ -10,8 +10,53 @@ import {
   History,
   Target,
   Trophy,
-  ArrowRight
+  ArrowRight,
+  Clock,
+  Star,
+  Layers,
+  Bot,
 } from "lucide-react";
+
+// ── helpers ─────────────────────────────────────────────────────────────────
+
+function ScoreRing({ score }) {
+  const pct   = Math.min(100, Math.max(0, score || 0));
+  const color  = pct >= 80 ? "#10b981" : pct >= 60 ? "#f59e0b" : "#ef4444";
+  const r = 20, circ = 2 * Math.PI * r;
+  const dash  = (pct / 100) * circ;
+  return (
+    <div className="relative w-14 h-14 shrink-0">
+      <svg className="w-14 h-14 -rotate-90" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r={r} fill="none" stroke="#f1f5f9" strokeWidth="4" />
+        <circle cx="24" cy="24" r={r} fill="none" stroke={color} strokeWidth="4"
+          strokeDasharray={`${dash} ${circ}`} strokeLinecap="round" />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center text-xs font-black" style={{ color }}>
+        {Math.round(pct)}
+      </span>
+    </div>
+  );
+}
+
+function ModeBadge({ mode }) {
+  return mode === "mock"
+    ? <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-100 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1"><Bot size={10}/>Mock</span>
+    : <span className="px-2 py-0.5 bg-cyan-50 text-cyan-700 border border-cyan-100 rounded-full text-[10px] font-bold uppercase tracking-wider">Real</span>;
+}
+
+function DiffBadge({ diff }) {
+  const map = { easy:"bg-green-50 text-green-700 border-green-100", medium:"bg-yellow-50 text-yellow-700 border-yellow-100", hard:"bg-red-50 text-red-700 border-red-100" };
+  return <span className={`px-2 py-0.5 border rounded-full text-[10px] font-bold capitalize ${map[diff] || "bg-slate-50 text-slate-600 border-slate-100"}`}>{diff}</span>;
+}
+
+function RecoBadge({ reco }) {
+  if (!reco) return null;
+  const color = reco.toLowerCase().includes("strong yes") ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+    : reco.toLowerCase().includes("yes") ? "bg-green-50 text-green-700 border-green-200"
+    : reco.toLowerCase() === "maybe"    ? "bg-yellow-50 text-yellow-700 border-yellow-200"
+    : "bg-red-50 text-red-700 border-red-200";
+  return <span className={`px-2 py-0.5 border rounded-full text-[10px] font-bold ${color}`}>{reco}</span>;
+}
 
 export default function CandidateCoaching() {
   const navigate = useNavigate();
@@ -61,92 +106,78 @@ export default function CandidateCoaching() {
 
   const chartData = formatChartData();
 
-  const S = {
-    card: {
-      background: "var(--navy-800)",
-      border: "1px solid var(--border-default)",
-      borderRadius: 16,
-      padding: "1.5rem",
-    }
-  };
-
   return (
-    <div className="dashboard-layout">
-      <CandidateNavbar candidateName={candidate?.personalInfo?.name} />
-      
-      <div className="dashboard-content" style={{ padding: "2rem", maxWidth: 1200, margin: "0 auto" }}>
+    <AppLayout>
+      <div className="max-w-6xl mx-auto p-6 space-y-6">
         
         {/* Header */}
-        <div style={{ marginBottom: "2rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <div>
-            <h2 style={{
-              fontSize: "1.75rem", fontWeight: 800, letterSpacing: "-0.03em",
-              background: "linear-gradient(135deg, var(--text-primary), var(--cyan-300))",
-              WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-            }}>
+            <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
               Growth & Coaching
-            </h2>
-            <p style={{ color: "var(--text-muted)", marginTop: 4 }}>
+            </h1>
+            <p className="text-slate-500 mt-2">
               AI-driven insights to help you ace your next interview.
             </p>
           </div>
-          <button onClick={() => navigate("/interview")} className="btn btn-primary">
+          <button onClick={() => navigate("/interview")} className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl transition-colors shadow-sm whitespace-nowrap">
             Start Mock Interview
           </button>
         </div>
 
         {error && (
-          <div style={{
-            background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)",
-            borderRadius: 10, padding: "1rem", marginBottom: "1.5rem",
-            color: "var(--red-400)", display: "flex", gap: 8, alignItems: "center"
-          }}>
+          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl flex items-center gap-2 text-sm font-medium">
             <AlertCircle size={18} />
             {error}
           </div>
         )}
 
         {loading ? (
-          <div style={{ display: "grid", gap: "1.5rem" }}>
-            <div className="skeleton" style={{ height: 300, borderRadius: 16 }} />
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
-              <div className="skeleton" style={{ height: 250, borderRadius: 16 }} />
-              <div className="skeleton" style={{ height: 250, borderRadius: 16 }} />
+          <div className="space-y-6">
+            <div className="h-72 bg-slate-100 animate-pulse rounded-2xl border border-slate-200" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="h-64 bg-slate-100 animate-pulse rounded-2xl border border-slate-200" />
+              <div className="h-64 bg-slate-100 animate-pulse rounded-2xl border border-slate-200" />
             </div>
           </div>
         ) : !coachingData || coachingData.interviewCount === 0 ? (
-          <div style={{ ...S.card, textAlign: "center", padding: "4rem 2rem" }}>
-            <Target size={48} style={{ color: "var(--text-muted)", marginBottom: "1rem" }} />
-            <h3 style={{ fontSize: "1.25rem", fontWeight: 700, marginBottom: "0.5rem" }}>No Data Yet</h3>
-            <p style={{ color: "var(--text-muted)", marginBottom: "1.5rem" }}>
-              Complete at least one mock or real AI interview to unlock your coaching profile.
+          <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center shadow-sm">
+            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-slate-50 mb-6">
+              <Target size={40} className="text-slate-400" />
+            </div>
+            <h3 className="text-2xl font-bold text-slate-900 mb-2">No Data Yet</h3>
+            <p className="text-slate-500 mb-8 max-w-md mx-auto">
+              Complete at least one mock or real AI interview to unlock your coaching profile and track your growth.
             </p>
-            <button onClick={() => navigate("/interview")} className="btn btn-primary">
-              Take a Mock Interview
+            <button onClick={() => navigate("/interview")} className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-xl transition-colors shadow-sm inline-flex items-center gap-2">
+              Take a Mock Interview <ArrowRight size={18} />
             </button>
           </div>
         ) : (
-          <div style={{ display: "grid", gap: "1.5rem" }}>
+          <div className="space-y-6">
             
             {/* Top Row: Chart + Overview */}
-            <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "1.5rem", alignItems: "start" }}>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
               
               {/* Chart */}
-              <div style={S.card}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: "1.5rem" }}>
-                  <TrendingUp style={{ color: "var(--cyan-400)" }} size={20} />
-                  <h3 style={{ fontWeight: 700, fontSize: "1.1rem" }}>Score Progression</h3>
+              <div className="lg:col-span-2 bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+                <div className="flex items-center gap-3 mb-8">
+                  <div className="w-10 h-10 rounded-xl bg-cyan-50 flex items-center justify-center shrink-0">
+                    <TrendingUp className="text-cyan-600 w-5 h-5" />
+                  </div>
+                  <h3 className="text-xl font-bold text-slate-900">Score Progression</h3>
                 </div>
+                
                 {chartData.length > 0 ? (
-                  <div style={{ height: 280, width: "100%" }}>
+                  <div className="h-72 w-full">
                     <ResponsiveContainer>
                       <LineChart data={chartData} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
-                        <XAxis dataKey="name" stroke="var(--text-muted)" fontSize={12} />
-                        <YAxis stroke="var(--text-muted)" fontSize={12} domain={[0, 10]} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                        <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
+                        <YAxis stroke="#94a3b8" fontSize={12} domain={[0, 10]} tickLine={false} axisLine={false} />
                         <Tooltip 
-                          contentStyle={{ backgroundColor: "var(--navy-900)", border: "1px solid var(--border-default)", borderRadius: 8 }}
-                          itemStyle={{ fontSize: 14, fontWeight: 600 }}
+                          contentStyle={{ backgroundColor: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)" }}
+                          itemStyle={{ fontSize: 14, fontWeight: 700 }}
                         />
                         <Line type="monotone" dataKey="Technical" stroke="#06b6d4" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
                         <Line type="monotone" dataKey="Communication" stroke="#8b5cf6" strokeWidth={3} dot={{ r: 4 }} />
@@ -155,124 +186,185 @@ export default function CandidateCoaching() {
                     </ResponsiveContainer>
                   </div>
                 ) : (
-                  <div style={{ height: 280, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text-muted)" }}>
+                  <div className="h-72 flex items-center justify-center text-slate-400 font-medium">
                     Not enough data for chart
                   </div>
                 )}
-                <div style={{ display: "flex", justifyContent: "center", gap: "1.5rem", marginTop: "1rem" }}>
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.875rem" }}><span style={{ width: 10, height: 10, borderRadius: "50%", background: "#06b6d4" }}/> Technical</span>
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.875rem" }}><span style={{ width: 10, height: 10, borderRadius: "50%", background: "#8b5cf6" }}/> Communication</span>
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.875rem" }}><span style={{ width: 10, height: 10, borderRadius: "50%", background: "#10b981" }}/> Confidence</span>
+                <div className="flex flex-wrap justify-center gap-6 mt-6">
+                  <span className="flex items-center gap-2 text-sm font-bold text-slate-600"><span className="w-3 h-3 rounded-full bg-cyan-500"/> Technical</span>
+                  <span className="flex items-center gap-2 text-sm font-bold text-slate-600"><span className="w-3 h-3 rounded-full bg-indigo-500"/> Communication</span>
+                  <span className="flex items-center gap-2 text-sm font-bold text-slate-600"><span className="w-3 h-3 rounded-full bg-emerald-500"/> Confidence</span>
                 </div>
               </div>
 
               {/* Stats & Strengths */}
-              <div style={{ display: "grid", gap: "1.5rem" }}>
-                <div style={{ ...S.card, background: "linear-gradient(135deg, rgba(6,182,212,0.1), rgba(139,92,246,0.1))" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: "1rem" }}>
-                    <Trophy style={{ color: "var(--yellow-400)" }} size={20} />
-                    <h3 style={{ fontWeight: 700, fontSize: "1.1rem" }}>AI Summary</h3>
+              <div className="flex flex-col gap-6">
+                <div className="bg-gradient-to-br from-indigo-50 to-cyan-50 border border-indigo-100 rounded-3xl p-6 sm:p-8 shadow-sm">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-sm text-yellow-500">
+                      <Trophy className="w-5 h-5" />
+                    </div>
+                    <h3 className="text-xl font-bold text-slate-900">AI Summary</h3>
                   </div>
-                  <div style={{ fontSize: "2rem", fontWeight: 800, marginBottom: "0.25rem" }}>
+                  <div className="text-5xl font-black text-slate-900 mb-1">
                     {coachingData.interviewCount}
                   </div>
-                  <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", marginBottom: "1rem" }}>Interviews Completed</p>
+                  <p className="text-slate-500 font-medium mb-6">Interviews Completed</p>
                   
-                  <div style={{ borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: "1rem" }}>
-                    <h4 style={{ fontSize: "0.875rem", color: "var(--text-muted)", marginBottom: "0.5rem" }}>Trend</h4>
-                    <span className={`badge ${coachingData.trend === 'improving' ? 'badge-green' : coachingData.trend === 'declining' ? 'badge-red' : 'badge-purple'}`} style={{ textTransform: "capitalize" }}>
+                  <div className="border-t border-indigo-200/50 pt-4 flex items-center justify-between">
+                    <span className="text-sm font-bold text-slate-600">Trend</span>
+                    <span className={`px-3 py-1 text-xs font-bold rounded-full capitalize ${
+                      coachingData.trend === 'improving' ? 'bg-green-100 text-green-700' : 
+                      coachingData.trend === 'declining' ? 'bg-red-100 text-red-700' : 
+                      'bg-indigo-100 text-indigo-700'
+                    }`}>
                       {coachingData.trend || "Stable"}
                     </span>
                   </div>
                 </div>
 
-                <div style={S.card}>
-                  <h4 style={{ fontWeight: 600, marginBottom: "0.75rem", color: "var(--green-400)" }}>Top Strengths</h4>
+                <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+                  <h4 className="font-bold text-emerald-600 uppercase tracking-wider text-sm mb-4">Top Strengths</h4>
                   {coachingData.strengths?.length > 0 ? (
-                    <ul style={{ paddingLeft: "1.25rem", margin: 0, fontSize: "0.875rem", color: "var(--text-primary)", display: "flex", flexDirection: "column", gap: 8 }}>
-                      {coachingData.strengths.slice(0, 3).map((s, i) => <li key={i}>{s}</li>)}
+                    <ul className="space-y-3">
+                      {coachingData.strengths.slice(0, 3).map((s, i) => (
+                        <li key={i} className="flex gap-3 text-sm font-medium text-slate-700 leading-relaxed">
+                          <span className="text-emerald-500 shrink-0">✓</span> {s}
+                        </li>
+                      ))}
                     </ul>
                   ) : (
-                    <p style={{ fontSize: "0.875rem", color: "var(--text-muted)" }}>Keep practicing to build strengths.</p>
+                    <p className="text-sm text-slate-500 italic">Keep practicing to build strengths.</p>
                   )}
                 </div>
               </div>
             </div>
 
             {/* Bottom Row: Coaching & History */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               
               {/* Recommendations */}
-              <div style={S.card}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: "1.5rem" }}>
-                  <Lightbulb style={{ color: "var(--yellow-400)" }} size={20} />
-                  <h3 style={{ fontWeight: 700, fontSize: "1.1rem" }}>Coaching Recommendations</h3>
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-10 h-10 rounded-xl bg-yellow-50 flex items-center justify-center shrink-0">
+                    <Lightbulb className="text-yellow-600 w-5 h-5" />
+                  </div>
+                  <h3 className="text-xl font-bold text-slate-900">Recommendations</h3>
                 </div>
                 
                 {coachingData.weakTopics?.length > 0 && (
-                  <div style={{ marginBottom: "1.5rem" }}>
-                    <h4 style={{ fontSize: "0.8125rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--red-400)", marginBottom: "0.75rem", fontWeight: 600 }}>Focus Areas</h4>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  <div className="mb-8">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-red-500 mb-3">Focus Areas</h4>
+                    <div className="flex flex-wrap gap-2">
                       {coachingData.weakTopics.map(topic => (
-                        <span key={topic} className="badge badge-red">{topic}</span>
+                        <span key={topic} className="px-3 py-1.5 bg-red-50 text-red-700 border border-red-100 rounded-lg text-sm font-bold">{topic}</span>
                       ))}
                     </div>
                   </div>
                 )}
 
                 <div>
-                  <h4 style={{ fontSize: "0.8125rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--text-muted)", marginBottom: "0.75rem", fontWeight: 600 }}>Action Items</h4>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-4">Action Items</h4>
                   {coachingData.coaching?.length > 0 ? (
-                    <div style={{ display: "grid", gap: "0.75rem" }}>
+                    <div className="space-y-4">
                       {coachingData.coaching.map((item, i) => (
-                        <div key={i} style={{ 
-                          background: "var(--navy-900)", padding: "1rem", borderRadius: 8, 
-                          borderLeft: "3px solid var(--yellow-400)", fontSize: "0.9375rem" 
-                        }}>
+                        <div key={i} className="bg-slate-50 border border-slate-100 p-4 rounded-2xl border-l-4 border-l-yellow-400 text-sm font-medium text-slate-700 leading-relaxed">
                           {item}
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p style={{ color: "var(--text-muted)", fontSize: "0.9375rem" }}>No specific recommendations right now. You're doing great!</p>
+                    <p className="text-slate-500 text-sm italic">No specific recommendations right now. You're doing great!</p>
                   )}
                 </div>
               </div>
 
               {/* History */}
-              <div style={S.card}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.5rem" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <History style={{ color: "var(--purple-400)" }} size={20} />
-                    <h3 style={{ fontWeight: 700, fontSize: "1.1rem" }}>Recent Interviews</h3>
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col max-h-[600px]">
+                <div className="flex items-center gap-3 mb-6 shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0">
+                    <History className="text-indigo-600 w-5 h-5" />
                   </div>
+                  <div className="flex-1">
+                    <h3 className="text-xl font-bold text-slate-900">Recent Interviews</h3>
+                    <p className="text-xs text-slate-400 mt-0.5">Your latest mock &amp; real sessions</p>
+                  </div>
+                  <button
+                    onClick={() => navigate("/interview")}
+                    className="text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 whitespace-nowrap"
+                  >
+                    <Bot size={12} /> New Mock
+                  </button>
                 </div>
 
-                <div style={{ display: "grid", gap: "1rem" }}>
-                  {historyData?.length > 0 ? historyData.map(session => (
-                    <div key={session._id} style={{
-                      background: "var(--navy-900)", border: "1px solid var(--border-default)",
-                      borderRadius: 12, padding: "1.25rem",
-                    }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                        <div style={{ fontWeight: 600 }}>{session.role || session.type}</div>
-                        <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
-                          {new Date(session.createdAt).toLocaleDateString()}
+                <div className="overflow-y-auto pr-1 space-y-3">
+                  {historyData?.length > 0 ? historyData.map((r, idx) => (
+                    <div
+                      key={r._id || idx}
+                      className="bg-slate-50 border border-slate-200 rounded-2xl p-4 hover:border-indigo-300 hover:shadow-sm transition-all group"
+                    >
+                      {/* Top row: score ring + title + date */}
+                      <div className="flex items-start gap-4">
+                        <ScoreRing score={r.overallScore} />
+
+                        <div className="flex-1 min-w-0">
+                          {/* Title row */}
+                          <div className="flex items-center justify-between gap-2 mb-1.5">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <ModeBadge mode={r.mode} />
+                              <DiffBadge diff={r.difficulty} />
+                            </div>
+                            <span className="text-[10px] font-semibold text-slate-400 shrink-0 bg-white border border-slate-100 px-2 py-0.5 rounded-full">
+                              {new Date(r.createdAt).toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"2-digit" })}
+                            </span>
+                          </div>
+
+                          {/* Performance + Recommendation */}
+                          <div className="flex items-center gap-2 flex-wrap mb-2">
+                            {r.performanceLevel && (
+                              <span className="flex items-center gap-1 text-[10px] font-bold text-slate-600">
+                                <Layers size={10} className="text-indigo-400" />
+                                {r.performanceLevel}
+                              </span>
+                            )}
+                            <RecoBadge reco={r.hiringRecommendation} />
+                          </div>
+
+                          {/* Stats row */}
+                          <div className="flex items-center gap-4 text-[11px] text-slate-500 font-medium">
+                            {r.totalRounds != null && (
+                              <span className="flex items-center gap-1">
+                                <Star size={10} className="text-yellow-400" />
+                                {r.totalRounds} round{r.totalRounds !== 1 ? "s" : ""}
+                              </span>
+                            )}
+                            {r.averageScore != null && (
+                              <span className="flex items-center gap-1">
+                                Avg&nbsp;
+                                <span className="font-bold text-slate-700">{Number(r.averageScore).toFixed(1)}/10</span>
+                              </span>
+                            )}
+                            {r.durationMins != null && (
+                              <span className="flex items-center gap-1">
+                                <Clock size={10} />
+                                {r.durationMins} min
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
-                      
-                      {session.report && (
-                        <div style={{
-                          background: "rgba(0,0,0,0.2)", padding: "0.75rem", borderRadius: 6,
-                          fontSize: "0.875rem", color: "var(--text-muted)",
-                          display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden"
-                        }}>
-                          {typeof session.report === 'string' ? session.report : JSON.stringify(session.report)}
-                        </div>
-                      )}
                     </div>
                   )) : (
-                    <p style={{ color: "var(--text-muted)" }}>No interview history found.</p>
+                    <div className="flex flex-col items-center justify-center py-10 text-center">
+                      <div className="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center mb-3">
+                        <Bot size={28} className="text-indigo-400" />
+                      </div>
+                      <p className="text-sm font-semibold text-slate-700 mb-1">No interviews yet</p>
+                      <p className="text-xs text-slate-400 mb-4">Complete a mock interview to see your history here.</p>
+                      <button onClick={() => navigate("/interview")} className="text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg transition-colors flex items-center gap-1">
+                        Start Mock Interview <ArrowRight size={12} />
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>
@@ -282,6 +374,6 @@ export default function CandidateCoaching() {
           </div>
         )}
       </div>
-    </div>
+    </AppLayout>
   );
 }

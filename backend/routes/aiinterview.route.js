@@ -195,7 +195,7 @@ router.post("/analyze-jd", protect, async (req, res) => {
 });
 
 router.post("/build-strategy", protect, async (req, res) => {
-  const { repoSessionId, candidateProfile, codingProfile, jobProfile, difficulty, maxTurns } = req.body;
+  const { repoSessionId, candidateProfile, codingProfile, jobProfile, difficulty, maxTurns, interviewerNotes } = req.body;
   await proxyPost("/api/build-strategy", {
     repo_session_id: repoSessionId || "",
     candidate_profile: candidateProfile || null,
@@ -203,6 +203,7 @@ router.post("/build-strategy", protect, async (req, res) => {
     job_profile: jobProfile || null,
     difficulty: difficulty || "medium",
     max_turns: maxTurns || 5,
+    interviewer_notes: interviewerNotes || "",
   }, res, 30_000);
 });
 
@@ -242,6 +243,41 @@ router.post("/repo-qa", protect, async (req, res) => {
   if (!repoSessionId || !question)
     return res.status(400).json({ error: "repoSessionId and question required." });
   await proxyPost("/api/repo-qa", { repo_session_id: repoSessionId, question }, res, 30_000);
+});
+
+
+// ── Live Interview: Two-Role Session ─────────────────────────────────────────
+
+// Interviewer sends chosen question to candidate screen
+router.post("/live/send-question", protect, async (req, res) => {
+  const { candidateToken, question, questionIndex } = req.body;
+  if (!candidateToken || !question)
+    return res.status(400).json({ error: "candidateToken and question required." });
+  await proxyPost("/api/live/send-question", {
+    candidate_token: candidateToken,
+    question,
+    question_index: questionIndex || 0,
+  }, res, 10_000);
+});
+
+// Candidate polls for current question (NO auth — public link)
+router.get("/live/:token", async (req, res) => {
+  const { token } = req.params;
+  await proxyGet(`/api/live/${token}`, res, 8_000);
+});
+
+// Candidate submits answer (NO auth — public link)
+router.post("/live/:token/answer", async (req, res) => {
+  const { token } = req.params;
+  const { answer } = req.body;
+  if (!answer?.trim()) return res.status(400).json({ error: "answer required." });
+  await proxyPost("/api/live/answer", { candidate_token: token, answer }, res, 60_000);
+});
+
+// Interviewer polls for candidate answer + evaluation
+router.get("/live/:token/status", protect, async (req, res) => {
+  const { token } = req.params;
+  await proxyGet(`/api/live/${token}/status`, res, 8_000);
 });
 
 export default router;

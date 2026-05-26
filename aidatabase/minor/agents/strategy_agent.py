@@ -22,6 +22,7 @@ def build_interview_strategy(
     job_profile: dict[str, Any] | None = None,
     difficulty: str = "medium",
     max_turns: int = 5,
+    interviewer_notes: str = "",
 ) -> dict[str, Any]:
     """
     Build a comprehensive interview strategy by combining all available signals.
@@ -33,6 +34,7 @@ def build_interview_strategy(
     github_ctx = _format_github(github_report)
     coding_ctx = _format_coding(coding_profile)
     job_ctx = _format_job(job_profile)
+    notes_ctx = f"\n\nINTERVIEWER INSTRUCTIONS (HIGHEST PRIORITY — override defaults):\n{interviewer_notes.strip()}" if interviewer_notes and interviewer_notes.strip() else ""
 
     prompt = f"""You are a senior technical hiring manager building an interview strategy.
 
@@ -48,7 +50,7 @@ CODING PROFILE:
 {coding_ctx}
 
 JOB REQUIREMENTS:
-{job_ctx}
+{job_ctx}{notes_ctx}
 
 Interview Configuration:
 - Target difficulty: {difficulty}

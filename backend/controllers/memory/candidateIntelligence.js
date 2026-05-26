@@ -159,6 +159,7 @@ export async function getCoachingRecommendations(req, res) {
         weaknesses: memory.weaknesses || [],
         topicMastery: memory.topicMastery || {},
         interviewCount: memory.interviewCount || 0,
+        growthTimeline: memory.growthTimeline || [],   // ← was missing!
         trend,
       },
     });

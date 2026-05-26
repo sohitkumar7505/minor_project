@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { useTheme } from "../context/ThemeContext";
+import { Mic, Volume2, BarChart, RefreshCw, Rocket, Target, FileText, ArrowLeft, Bot, Square, CheckCircle, Download } from "lucide-react";
+import AppLayout from "../components/layout/AppLayout";
 
 const INTERVIEW_TYPES = ["Technical", "HR", "Behavioral", "System Design", "Leadership"];
 
 export default function InterviewPage() {
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useTheme();
 
   const [step, setStep] = useState(1);
   const [introduction, setIntroduction] = useState("");
@@ -112,369 +112,220 @@ export default function InterviewPage() {
     setQuestion(""); setReport(""); setSessionId(""); setQuestionNum(1); stopSpeaking();
   };
 
-  // ── Shared styles ──
-  const S = {
-    bg: { minHeight: "100vh", background: "var(--theme-bg)", backgroundImage: "var(--theme-hero)", display: "flex", flexDirection: "column", transition: "background 0.25s" },
-    navbar: {
-      height: 56, background: "var(--theme-surface)", borderBottom: "1px solid var(--theme-border)",
-      display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 2rem",
-      position: "sticky", top: 0, zIndex: 40, transition: "background 0.25s",
-    },
-    center: { flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem 1rem" },
-    card: {
-      width: "100%", maxWidth: 680,
-      background: "var(--theme-card)",
-      backdropFilter: "blur(16px)",
-      border: "1px solid var(--theme-border)",
-      borderRadius: 20, padding: "2rem",
-      boxShadow: "0 8px 40px rgba(0,0,0,0.4)",
-      transition: "background 0.25s",
-    },
-    input: {
-      width: "100%", background: "var(--theme-input-bg)",
-      border: "1px solid var(--theme-border)", borderRadius: 10,
-      color: "var(--theme-text)", padding: "0.625rem 0.875rem",
-      fontSize: "0.875rem", fontFamily: "inherit", outline: "none",
-      transition: "border-color 0.15s, background 0.25s",
-    },
-    textarea: {
-      width: "100%", background: "var(--theme-input-bg)",
-      border: "1px solid var(--theme-border)", borderRadius: 10,
-      color: "var(--theme-text)", padding: "0.875rem",
-      fontSize: "0.875rem", fontFamily: "inherit", outline: "none",
-      resize: "vertical", minHeight: 110,
-      transition: "border-color 0.15s, background 0.25s",
-      lineHeight: 1.6,
-    },
-  };
-
-  const focus = (e) => { e.target.style.borderColor = "var(--purple-500)"; e.target.style.boxShadow = "0 0 0 3px var(--purple-glow)"; };
-  const blur = (e) => { e.target.style.borderColor = "var(--theme-border)"; e.target.style.boxShadow = "none"; };
-
   return (
-    <div style={S.bg}>
-      {/* Navbar */}
-      <div style={S.navbar}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <button onClick={() => navigate("/candidate/dashboard")} style={{
-            background: "none", border: "none", color: "var(--theme-text-muted)",
-            cursor: "pointer", fontSize: "0.875rem", display: "flex", alignItems: "center", gap: 4,
-          }}>← Back</button>
-          <div style={{ width: 1, height: 20, background: "var(--theme-border)" }} />
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <div style={{
-              width: 28, height: 28, borderRadius: 8,
-              background: "linear-gradient(135deg, #8b5cf6, #06b6d4)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: "0.75rem",
-            }}>🎤</div>
-            <span style={{ fontWeight: 700, fontSize: "0.9375rem" }}>
-              AI Mock Interview
-            </span>
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      {/* Simple Header */}
+      <header className="bg-white border-b border-slate-200 h-16 flex items-center px-6">
+        <button onClick={() => navigate("/candidate/dashboard")} className="flex items-center gap-2 text-slate-500 hover:text-slate-900 font-medium transition-colors">
+          <ArrowLeft size={18} /> Back
+        </button>
+        <div className="w-px h-6 bg-slate-200 mx-6"></div>
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-500 to-cyan-500 flex items-center justify-center text-white shadow-sm">
+            <Mic size={16} />
           </div>
+          <span className="font-bold text-slate-900">AI Mock Interview</span>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          {step === 2 && (
-            <div style={{
-              display: "flex", alignItems: "center", gap: 8,
-              background: "var(--theme-card-solid)", borderRadius: 8,
-              padding: "0.375rem 0.875rem",
-              border: "1px solid var(--theme-border)",
-              fontSize: "0.8125rem", color: "var(--theme-text-muted)",
-            }}>
-              <span className="badge badge-purple">Q{questionNum}</span>
-              {isSpeaking && <span className="badge badge-cyan">🔊 Speaking</span>}
-            </div>
-          )}
-          <button
-            onClick={toggleTheme}
-            style={{
-              width: 34, height: 34, borderRadius: 8, cursor: "pointer", background: "transparent",
-              border: "1px solid var(--theme-border)", display: "flex", alignItems: "center",
-              justifyContent: "center", fontSize: "0.9rem", color: "var(--theme-text)",
-              transition: "border-color 0.15s",
-            }}
-          >
-            {theme === "dark" ? "☀️" : "🌙"}
-          </button>
-        </div>
-      </div>
+        
+        {step === 2 && (
+          <div className="ml-auto flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-lg px-4 py-1.5 shadow-sm">
+            <span className="text-sm font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded">Q{questionNum}</span>
+            {isSpeaking && <span className="text-sm font-bold text-cyan-700 bg-cyan-100 px-2 py-0.5 rounded animate-pulse">🔊 Speaking</span>}
+          </div>
+        )}
+      </header>
 
-      {/* Content */}
-      <div style={S.center}>
-        <div style={S.card}>
+      <main className="flex-1 flex items-center justify-center p-6 py-12">
+        <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-3xl p-8 md:p-12 shadow-xl shadow-slate-200/50 relative overflow-hidden">
+          
+          {/* Decorative blur */}
+          <div className="absolute -top-32 -right-32 w-80 h-80 bg-indigo-50 rounded-full blur-3xl opacity-60 pointer-events-none"></div>
 
           {/* ── STEP 1: Setup ── */}
           {step === 1 && (
-            <>
-              <div style={{ textAlign: "center", marginBottom: "1.75rem" }}>
-                <div style={{
-                  display: "inline-flex", alignItems: "center", justifyContent: "center",
-                  width: 56, height: 56, borderRadius: 16, fontSize: "1.5rem",
-                  background: "linear-gradient(135deg, rgba(139,92,246,0.2), rgba(6,182,212,0.15))",
-                  border: "1px solid rgba(139,92,246,0.3)", marginBottom: "0.875rem",
-                }}>🎯</div>
-                <h1 style={{
-                  fontSize: "1.5rem", fontWeight: 800, letterSpacing: "-0.03em",
-                  background: "linear-gradient(135deg, var(--theme-text), var(--purple-300))",
-                  WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-                  marginBottom: 6,
-                }}>
-                  AI Mock Interview
-                </h1>
-                <p style={{ color: "var(--theme-text-muted)", fontSize: "0.875rem" }}>
-                  Practice with our AI interviewer and get instant feedback
-                </p>
+            <div className="relative z-10 flex flex-col items-center">
+              <div className="w-16 h-16 rounded-2xl bg-indigo-50 flex items-center justify-center mb-6 shadow-sm border border-indigo-100">
+                <Target className="w-8 h-8 text-indigo-500" />
               </div>
+              
+              <h1 className="text-2xl font-bold text-slate-900 mb-2">Practice with our AI interviewer and get instant feedback</h1>
+              <p className="text-slate-500 text-sm mb-10 text-center">Customize your mock interview experience to match your goals.</p>
 
-              {/* Interview type + role */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+              <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                 <div>
-                  <label className="form-label">Interview Type</label>
+                  <label className="block text-sm font-bold text-slate-700 mb-2">Interview Type</label>
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value)}
-                    style={{ ...S.input, appearance: "none" }}
-                    onFocus={focus} onBlur={blur}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all appearance-none"
                   >
-                    {INTERVIEW_TYPES.map(t => (
-                      <option key={t} value={t} style={{ background: "var(--navy-900)" }}>{t}</option>
-                    ))}
+                    {INTERVIEW_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="form-label">Target Role</label>
+                  <label className="block text-sm font-bold text-slate-700 mb-2">Target Role</label>
                   <input
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
                     placeholder="e.g. Full Stack Developer"
-                    style={S.input}
-                    onFocus={focus} onBlur={blur}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                   />
                 </div>
               </div>
 
-              {/* Brief intro */}
-              <div style={{ marginBottom: "1.5rem" }}>
-                <label className="form-label">Brief Introduction <span style={{ color: "var(--theme-text-muted)", fontWeight: 400 }}>(optional)</span></label>
+              <div className="w-full mb-8">
+                <label className="block text-sm font-bold text-slate-700 mb-2">Brief Introduction <span className="text-slate-400 font-normal">(optional)</span></label>
                 <textarea
                   rows={4}
-                  placeholder="Example: I'm a software engineer with 2 years of experience in React and Node.js. I've worked on several e-commerce projects…"
+                  placeholder="Example: I'm a software engineer with 2 years of experience in React and Node.js. I've worked on several e-commerce projects..."
                   value={introduction}
                   onChange={(e) => setIntroduction(e.target.value)}
-                  style={S.textarea}
-                  onFocus={focus} onBlur={blur}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all resize-y min-h-[100px]"
                 />
-                <p style={{ fontSize: "0.75rem", color: "var(--theme-text-muted)", marginTop: 4 }}>
-                  Leave blank for an auto-generated intro based on your selected role.
-                </p>
+                <p className="text-xs font-medium text-slate-400 mt-2">Leave blank for an auto-generated intro based on your selected role.</p>
               </div>
 
-              {/* Feature chips */}
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: "1.5rem" }}>
-                {[
-                  { icon: "🎤", label: "Voice input" },
-                  { icon: "🔊", label: "AI reads questions" },
-                  { icon: "📊", label: "Instant report" },
-                  { icon: "🔄", label: "Adaptive questions" },
-                ].map(({ icon, label }) => (
-                  <div key={label} style={{
-                    display: "flex", alignItems: "center", gap: 6,
-                    background: "rgba(139,92,246,0.08)",
-                    border: "1px solid rgba(139,92,246,0.2)",
-                    borderRadius: 20, padding: "0.3rem 0.75rem",
-                    fontSize: "0.75rem", color: "var(--theme-text-muted)",
-                  }}>
-                    <span>{icon}</span> {label}
-                  </div>
-                ))}
+              <div className="w-full flex flex-wrap gap-3 mb-10 justify-center">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">
+                  <Mic size={14} /> Voice input
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">
+                  <Volume2 size={14} /> AI reads questions
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">
+                  <BarChart size={14} /> Instant report
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">
+                  <RefreshCw size={14} /> Adaptive questions
+                </span>
               </div>
 
               <button
                 onClick={startInterview}
                 disabled={isLoading}
-                className="btn btn-primary btn-lg"
-                style={{ width: "100%" }}
+                className="w-full bg-[#3730A3] hover:bg-indigo-900 text-white font-bold py-4 px-8 rounded-xl transition-colors shadow-lg shadow-indigo-200 flex items-center justify-center gap-2"
               >
                 {isLoading ? (
-                  <>
-                    <span className="spin" style={{
-                      width: 16, height: 16, border: "2px solid rgba(255,255,255,0.3)",
-                      borderTopColor: "#fff", borderRadius: "50%", display: "inline-block",
-                    }} />
-                    Starting interview…
-                  </>
-                ) : "🚀 Start Interview"}
+                  <><RefreshCw size={18} className="animate-spin" /> Starting interview...</>
+                ) : (
+                  <><Rocket size={18} /> Start Interview</>
+                )}
               </button>
-            </>
+            </div>
           )}
 
           {/* ── STEP 2: Interview ── */}
           {step === 2 && (
-            <>
+            <div className="relative z-10 space-y-6">
+              
               {/* AI Question bubble */}
-              <div style={{
-                background: "linear-gradient(135deg, rgba(139,92,246,0.1), rgba(6,182,212,0.06))",
-                border: "1px solid rgba(139,92,246,0.2)",
-                borderRadius: 14, padding: "1.25rem",
-                marginBottom: "1.25rem",
-                position: "relative",
-              }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-                  <div style={{
-                    width: 32, height: 32, borderRadius: "50%",
-                    background: "linear-gradient(135deg, #8b5cf6, #06b6d4)",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: "0.875rem",
-                    ...(isSpeaking ? { animation: "pulseGlow 2s ease-in-out infinite" } : {}),
-                  }}>🤖</div>
-                  <span style={{ fontSize: "0.8125rem", fontWeight: 600, color: "var(--purple-300)" }}>
-                    AI Interviewer
-                  </span>
-                  {isSpeaking && (
-                    <span className="badge badge-cyan" style={{ marginLeft: "auto", fontSize: "0.7rem" }}>
-                      🔊 Speaking…
-                    </span>
-                  )}
+              <div className="bg-gradient-to-br from-indigo-50 to-cyan-50 border border-indigo-100 rounded-2xl p-6 relative">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className={`w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-cyan-500 flex items-center justify-center text-white shadow-sm ${isSpeaking ? 'animate-pulse' : ''}`}>
+                    <Bot size={20} />
+                  </div>
+                  <span className="font-bold text-indigo-900">AI Interviewer</span>
+                  {isSpeaking && <span className="ml-auto text-xs font-bold text-cyan-700 bg-cyan-100 px-2 py-1 rounded-full animate-pulse">Speaking...</span>}
                 </div>
 
-                <p style={{
-                  fontSize: "1rem", lineHeight: 1.65,
-                  color: "var(--theme-text)", fontWeight: 500,
-                }}>
+                <p className="text-lg font-medium text-slate-800 leading-relaxed mb-6">
                   {question}
                 </p>
 
-                <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+                <div className="flex gap-3">
                   <button
                     onClick={() => speakText(question)}
                     disabled={isSpeaking}
-                    className="btn btn-ghost btn-sm"
-                    style={{ fontSize: "0.75rem" }}
+                    className="flex items-center gap-2 bg-white border border-slate-200 hover:border-indigo-200 text-slate-600 hover:text-indigo-600 font-bold text-sm px-4 py-2 rounded-lg transition-colors"
                   >
-                    🔊 Replay
+                    <Volume2 size={16} /> Replay
                   </button>
                   {isSpeaking && (
-                    <button onClick={stopSpeaking} className="btn btn-sm" style={{
-                      background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)",
-                      color: "var(--red-400)", borderRadius: 8, padding: "0.3rem 0.75rem",
-                      cursor: "pointer", fontSize: "0.75rem",
-                    }}>
-                      ⏹ Stop
+                    <button 
+                      onClick={stopSpeaking} 
+                      className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-600 font-bold text-sm px-4 py-2 rounded-lg transition-colors"
+                    >
+                      <Square size={14} fill="currentColor" /> Stop
                     </button>
                   )}
                 </div>
               </div>
 
               {/* Answer area */}
-              <div style={{ marginBottom: "1.25rem" }}>
-                <label className="form-label">Your Answer</label>
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-2">Your Answer</label>
                 <textarea
                   rows={6}
-                  placeholder="Type your answer here, or use the microphone button below to speak…"
+                  placeholder="Type your answer here, or use the microphone button below to speak..."
                   value={answer}
                   onChange={(e) => setAnswer(e.target.value)}
-                  style={S.textarea}
-                  onFocus={focus} onBlur={blur}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all resize-y"
                 />
-                <p style={{ fontSize: "0.75rem", color: "var(--theme-text-muted)", marginTop: 4 }}>
-                  {answer.trim().split(/\s+/).filter(Boolean).length} words
-                </p>
+                <div className="flex justify-between items-center mt-2">
+                  <p className="text-xs font-bold text-slate-400">
+                    {answer.trim().split(/\s+/).filter(Boolean).length} words
+                  </p>
+                </div>
               </div>
 
               {/* Controls */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginBottom: "0.75rem" }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <button
                   onClick={startListening}
                   disabled={isListening || isLoading}
-                  className={`btn ${isListening ? "" : "btn-ghost"}`}
-                  style={{
-                    ...(isListening ? {
-                      background: "rgba(239,68,68,0.15)",
-                      border: "1px solid rgba(239,68,68,0.4)",
-                      color: "var(--red-400)",
-                      animation: "pulseGlow 1.5s ease-in-out infinite",
-                    } : {}),
-                  }}
+                  className={`flex items-center justify-center gap-2 font-bold py-3 px-6 rounded-xl transition-colors border ${
+                    isListening 
+                      ? "bg-red-50 border-red-200 text-red-600 animate-pulse" 
+                      : "bg-white border-slate-200 text-slate-700 hover:border-indigo-200 hover:text-indigo-600"
+                  }`}
                 >
-                  🎤 {isListening ? "Listening…" : "Speak Answer"}
+                  <Mic size={18} /> {isListening ? "Listening..." : "Speak Answer"}
                 </button>
                 <button
                   onClick={submitAnswer}
                   disabled={isLoading || !answer.trim()}
-                  className="btn btn-primary"
+                  className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-md shadow-indigo-200"
                 >
                   {isLoading ? (
-                    <>
-                      <span className="spin" style={{
-                        width: 14, height: 14, border: "2px solid rgba(255,255,255,0.3)",
-                        borderTopColor: "#fff", borderRadius: "50%", display: "inline-block",
-                      }} />
-                      Submitting…
-                    </>
-                  ) : "Submit Answer ✓"}
+                    <><RefreshCw size={18} className="animate-spin" /> Submitting...</>
+                  ) : (
+                    <><CheckCircle size={18} /> Submit Answer</>
+                  )}
                 </button>
               </div>
 
               <button
                 onClick={submitAnswer}
                 disabled={isLoading}
-                style={{
-                  background: "none", border: "none",
-                  color: "var(--theme-text-muted)", cursor: "pointer",
-                  width: "100%", fontSize: "0.8125rem",
-                  padding: "0.5rem",
-                  transition: "color 0.15s",
-                }}
-                onMouseOver={e => e.target.style.color = "var(--theme-text)"}
-                onMouseOut={e => e.target.style.color = "var(--theme-text-muted)"}
+                className="w-full text-center text-sm font-bold text-slate-400 hover:text-slate-600 transition-colors py-2"
               >
-                Skip this question →
+                Skip this question &rarr;
               </button>
-            </>
+            </div>
           )}
 
           {/* ── STEP 3: Report ── */}
           {step === 3 && (
-            <>
-              <div style={{ textAlign: "center", marginBottom: "1.5rem" }}>
-                <div style={{
-                  display: "inline-flex", alignItems: "center", justifyContent: "center",
-                  width: 64, height: 64, borderRadius: "50%",
-                  background: "linear-gradient(135deg, rgba(74,222,128,0.2), rgba(6,182,212,0.15))",
-                  border: "1px solid rgba(74,222,128,0.3)",
-                  fontSize: "1.75rem", marginBottom: "0.875rem",
-                }}>🏆</div>
-                <h2 style={{
-                  fontSize: "1.5rem", fontWeight: 800, letterSpacing: "-0.02em",
-                  background: "linear-gradient(135deg, var(--green-400), var(--cyan-400))",
-                  WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-                  marginBottom: 6,
-                }}>Interview Complete!</h2>
-                <span className="badge badge-green" style={{ fontSize: "0.8125rem" }}>
-                  ✓ {questionNum} question{questionNum !== 1 ? "s" : ""} answered
-                </span>
+            <div className="relative z-10 flex flex-col items-center">
+              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white shadow-lg shadow-emerald-200 mb-6">
+                <CheckCircle size={40} />
               </div>
+              
+              <h2 className="text-3xl font-extrabold text-slate-900 mb-2">Interview Complete!</h2>
+              <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-sm font-bold border border-emerald-100 mb-8">
+                <CheckCircle size={16} /> {questionNum} question{questionNum !== 1 ? "s" : ""} answered
+              </span>
 
               {/* Report display */}
-              <div style={{
-                background: "var(--theme-input-bg)",
-                border: "1px solid var(--theme-border)",
-                borderRadius: 12, padding: "1.25rem",
-                maxHeight: 340, overflowY: "auto",
-                marginBottom: "1.25rem",
-              }}>
-                <pre style={{
-                  whiteSpace: "pre-wrap", fontSize: "0.875rem",
-                  color: "var(--theme-text-2)", lineHeight: 1.7, fontFamily: "inherit",
-                }}>
+              <div className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-6 max-h-96 overflow-y-auto mb-8 text-left">
+                <pre className="whitespace-pre-wrap font-sans text-sm text-slate-700 leading-relaxed">
                   {report}
                 </pre>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
-                <button onClick={resetInterview} className="btn btn-primary">
-                  🔄 New Interview
+              <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button onClick={resetInterview} className="flex justify-center items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-md shadow-indigo-200">
+                  <RefreshCw size={18} /> New Interview
                 </button>
                 <button
                   onClick={() => {
@@ -485,15 +336,15 @@ export default function InterviewPage() {
                     a.download = `interview-report-${new Date().toISOString().split("T")[0]}.txt`;
                     a.click();
                   }}
-                  className="btn btn-ghost"
+                  className="flex justify-center items-center gap-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold py-3 px-6 rounded-xl transition-colors"
                 >
-                  📥 Download Report
+                  <Download size={18} /> Download Report
                 </button>
               </div>
-            </>
+            </div>
           )}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

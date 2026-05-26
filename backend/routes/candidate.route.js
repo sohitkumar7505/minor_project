@@ -10,11 +10,14 @@ import {  getAllJobs } from '../controllers/candidate/alljobs.js';
 import { applyToJob } from '../controllers/candidate/applytojob.js';
 import { getMatchedJobs } from '../controllers/candidate/matchedjobs.js';
 import { getAppliedJobs } from '../controllers/candidate/appliedjobs.js';
+import { viewResumeController } from '../controllers/candidate/viewresume.js';
+
 const router = express.Router();
 router.post("/login",loginCandidate);
 router.post("/register",Registeration);
 router.get("/profile",protect, getCandidateProfile);
 router.post("/resume/upload", uploadResume,uploadResumeController);
+router.get("/resume/raw/:candidateId", protect, viewResumeController);
 router.post("/create-empty", createEmptyCandidate);
 router.get("/jobs-matched", protect, getMatchedJobs);
 router.get("/jobs-applied", protect, getAppliedJobs);
